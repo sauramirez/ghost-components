@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ghost Components — Alpine.js examples</title>
+    <link rel="stylesheet" href="../src/styles.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #f8f8fc;
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 3rem 1.5rem;
+      }
+      header {
+        max-width: 640px;
+        margin-bottom: 2.5rem;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        letter-spacing: -0.05em;
+        line-height: 1.1;
+        margin: 0.7rem 0;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 0 0 1rem;
+      }
+      h3 {
+        font-size: 1rem;
+        margin: 0;
+      }
+      p {
+        color: #626477;
+      }
+      .examples {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .example {
+        padding: 1.5rem;
+        border: 1px solid #e3e3ed;
+        border-radius: 1rem;
+        background: white;
+      }
+      .eyebrow {
+        color: #5b46db;
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      code {
+        font-size: 0.85em;
+        background: #eeeafa;
+        padding: 0.1rem 0.3rem;
+        border-radius: 0.25rem;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      legend {
+        margin-bottom: 0.5rem;
+      }
+    </style>
+    <script type="module" src="../.demo/app.js"></script>
+  </head>
+  <body class="ghost">
+    <main>
+      <header>
+        <span class="eyebrow">Ghost / Alpine.js</span>
+        <h1>Small pieces.<br />Your interface.</h1>
+        <p>
+          Sixteen composable components. Bring your markup and styles, import only what you need.
+          Every example below is ready to copy from this page’s source.
+        </p>
+        <code>Alpine.plugin([combobox, tabs, modal])</code>
+      </header>
+      <div class="examples">
+        <section class="example">
+          <h2>Combobox</h2>
+          <div
+            class="ghost-popover"
+            x-data="ghostCombobox({ items: ['Alpine.js', 'Vue', 'React', 'Svelte'] })"
+            x-bind="root"
+          >
+            <label for="framework">Framework</label>
+            <input
+              id="framework"
+              class="ghost-field"
+              x-bind="control"
+              placeholder="Search frameworks"
+            />
+            <ul
+              class="ghost-options"
+              x-ref="listbox"
+              x-bind="listbox"
+              aria-label="Frameworks"
+              x-cloak
+            >
+              <template x-for="(item, index) in filteredItems" :key="item.value">
+                <li x-bind="option(item, index)" x-text="item.label"></li>
+              </template>
+              <li role="presentation" x-show="!filteredItems.length">No results</li>
+            </ul>
+            <input type="hidden" name="framework" :value="value ?? ''" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Accordion</h2>
+          <div x-data="ghostAccordion({ value: ['installation'] })">
+            <h3>
+              <button class="ghost-accordion-trigger" x-bind="trigger('installation')">
+                How do I install it?
+              </button>
+            </h3>
+            <div class="ghost-accordion-panel" x-bind="panel('installation')" x-cloak>
+              Import a component and register it before <code>Alpine.start()</code>.
+            </div>
+            <h3>
+              <button class="ghost-accordion-trigger" x-bind="trigger('styles')">
+                Can I use my own styles?
+              </button>
+            </h3>
+            <div class="ghost-accordion-panel" x-bind="panel('styles')" x-cloak>
+              Yes. All components are headless. The stylesheet on this page is optional.
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Button</h2>
+          <div x-data="ghostButton({ pressed: false })">
+            <button class="ghost-button" x-bind="control">
+              <span x-text="pressed ? 'Saved to favorites' : 'Save to favorites'"></span>
+            </button>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Modal</h2>
+          <div x-data="ghostModal()">
+            <button class="ghost-button" x-bind="trigger">Open modal</button>
+            <dialog
+              class="ghost-dialog"
+              x-ref="dialog"
+              x-bind="panel"
+              aria-labelledby="modal-title"
+            >
+              <h2 id="modal-title">Make yourself at home</h2>
+              <p>Focus stays inside the modal. Press Escape or click the backdrop to close.</p>
+              <button class="ghost-button" x-bind="closeButton" autofocus>Got it</button>
+            </dialog>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Carousel</h2>
+          <div
+            class="ghost-stack"
+            x-data="ghostCarousel({ count: 3 })"
+            x-bind="root"
+            aria-label="Component highlights"
+          >
+            <div x-bind="track">
+              <div class="ghost-slide" x-bind="slide(0)">01 — Bring your styles</div>
+              <div class="ghost-slide" x-bind="slide(1)" x-cloak>02 — Keep your markup</div>
+              <div class="ghost-slide" x-bind="slide(2)" x-cloak>03 — Ship less JavaScript</div>
+            </div>
+            <div class="ghost-row">
+              <button class="ghost-button" x-bind="previousButton" aria-label="Previous slide">
+                ←
+              </button>
+              <span x-text="`${value + 1} / ${count}`"></span>
+              <button class="ghost-button" x-bind="nextButton" aria-label="Next slide">→</button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Tabs</h2>
+          <div x-data="ghostTabs({ value: 'overview' })">
+            <div class="ghost-row" x-bind="list" aria-label="Project information">
+              <button x-bind="tab('overview')">Overview</button>
+              <button x-bind="tab('details')">Details</button>
+            </div>
+            <div x-bind="panel('overview')"><p>Small modules, familiar Alpine patterns.</p></div>
+            <div x-bind="panel('details')" x-cloak>
+              <p>Use arrow keys, Home, and End to navigate.</p>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Notifications</h2>
+          <div x-data="ghostNotifications()" x-bind="root">
+            <button
+              class="ghost-button"
+              @click="push('Your changes have been saved.', { type: 'success' })"
+            >
+              Show notification
+            </button>
+            <div class="ghost-notifications" x-bind="region" aria-label="Notifications">
+              <template x-for="item in items" :key="item.id">
+                <div class="ghost-notification" x-bind="notification(item.id)">
+                  <span x-text="item.message"></span>
+                  <button
+                    class="ghost-button"
+                    @click="dismiss(item.id)"
+                    aria-label="Dismiss notification"
+                  >
+                    ×
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Toggle</h2>
+          <div class="ghost-row" x-data="ghostToggle({ value: true })">
+            <button class="ghost-switch" x-bind="control" aria-labelledby="email-label"></button>
+            <span id="email-label">Email updates</span>
+            <input type="hidden" name="email_updates" :value="value ? '1' : '0'" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Tooltip</h2>
+          <span
+            class="ghost-popover"
+            style="display: inline-block"
+            x-data="ghostTooltip()"
+            x-bind="root"
+          >
+            <button class="ghost-button" x-bind="trigger">Hover or focus me</button>
+            <span class="ghost-tooltip" x-bind="content" x-cloak>A little extra context.</span>
+          </span>
+        </section>
+        <section class="example">
+          <h2>Radio group</h2>
+          <fieldset
+            class="ghost-stack"
+            x-data="ghostRadioGroup({ value: 'monthly', name: 'billing' })"
+          >
+            <legend>Billing cycle</legend>
+            <label><input x-bind="option('monthly')" /> Monthly</label>
+            <label><input x-bind="option('yearly')" /> Yearly — save 20%</label>
+          </fieldset>
+        </section>
+        <section class="example">
+          <h2>Card</h2>
+          <article class="ghost-card" x-data="ghostCard()" x-bind="panel">
+            <h3>Starter</h3>
+            <p>A place for your next idea.</p>
+            <button
+              class="ghost-button"
+              x-bind="control"
+              x-text="selected ? 'Selected' : 'Choose plan'"
+            ></button>
+          </article>
+        </section>
+        <section class="example">
+          <h2>Button group</h2>
+          <div
+            class="ghost-row"
+            x-data="ghostButtonGroup({ value: 'week' })"
+            x-bind="group"
+            aria-label="View period"
+          >
+            <button x-bind="item('day')">Day</button>
+            <button x-bind="item('week')">Week</button>
+            <button x-bind="item('month')">Month</button>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Input</h2>
+          <div class="ghost-stack" x-data="ghostInput({ required: true })">
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              class="ghost-field"
+              type="email"
+              name="email"
+              x-bind="control"
+              aria-describedby="email-error"
+              placeholder="you@example.com"
+            />
+            <span
+              id="email-error"
+              class="ghost-error"
+              x-show="touched && error"
+              x-text="error"
+              x-cloak
+            ></span>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Select</h2>
+          <div class="ghost-stack" x-data="ghostSelect({ value: 'mx' })">
+            <label for="country">Country</label>
+            <select id="country" class="ghost-field" name="country" x-bind="control">
+              <option value="mx">Mexico</option>
+              <option value="us">United States</option>
+              <option value="ca">Canada</option>
+            </select>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Dialog</h2>
+          <div x-data="ghostDialog({ dismissible: false })">
+            <button class="ghost-button" x-bind="trigger">Confirm an action</button>
+            <dialog
+              class="ghost-dialog"
+              x-ref="dialog"
+              x-bind="panel"
+              aria-labelledby="dialog-title"
+              aria-describedby="dialog-description"
+            >
+              <h2 id="dialog-title">Archive this project?</h2>
+              <p id="dialog-description">You can restore it later from your archive.</p>
+              <div class="ghost-row">
+                <button class="ghost-button" x-bind="closeButton" autofocus>Cancel</button>
+                <button class="ghost-button" @click="close('confirmed')">Archive project</button>
+              </div>
+            </dialog>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Date picker</h2>
+          <div class="ghost-popover" x-data="ghostDatePicker({ weekStartsOn: 1 })" x-bind="root">
+            <button
+              class="ghost-button"
+              x-ref="trigger"
+              x-bind="trigger"
+              aria-label="Choose appointment date"
+              x-text="value || 'Choose a date'"
+            ></button>
+            <input type="hidden" name="appointment" :value="value" />
+            <div
+              class="ghost-calendar ghost-stack"
+              x-ref="calendar"
+              x-bind="calendar"
+              aria-label="Choose appointment date"
+              x-cloak
+            >
+              <div class="ghost-row" style="justify-content: space-between">
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(-1)"
+                  aria-label="Previous month"
+                >
+                  ←
+                </button>
+                <strong aria-live="polite" x-text="monthLabel"></strong>
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(1)"
+                  aria-label="Next month"
+                >
+                  →
+                </button>
+              </div>
+              <div class="ghost-calendar-grid">
+                <template x-for="(label, index) in weekdays" :key="index"
+                  ><small aria-hidden="true" x-text="label"></small
+                ></template>
+                <template x-for="date in days" :key="date.value"
+                  ><button x-bind="day(date)" x-text="date.day"></button
+                ></template>
+              </div>
+              <button class="ghost-button" type="button" @click="clear()">Clear date</button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Date range</h2>
+          <div class="ghost-popover" x-data="ghostDateRange({ weekStartsOn: 1 })" x-bind="root">
+            <button
+              class="ghost-button"
+              x-ref="trigger"
+              x-bind="trigger"
+              aria-label="Choose travel dates"
+              x-text="value.start ? value.start + ' – ' + (value.end || 'Choose end date') : 'Choose dates'"
+            ></button>
+            <input type="hidden" name="travel_start" :value="value.start" />
+            <input type="hidden" name="travel_end" :value="value.end" />
+            <div
+              class="ghost-calendar ghost-stack"
+              x-ref="calendar"
+              x-bind="calendar"
+              aria-label="Choose travel dates"
+              x-cloak
+            >
+              <div class="ghost-row" style="justify-content: space-between">
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(-1)"
+                  aria-label="Previous month"
+                >
+                  ←
+                </button>
+                <strong aria-live="polite" x-text="monthLabel"></strong>
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(1)"
+                  aria-label="Next month"
+                >
+                  →
+                </button>
+              </div>
+              <p
+                aria-live="polite"
+                x-text="value.start && !value.end ? 'Choose an end date' : 'Choose a start date'"
+              ></p>
+              <div class="ghost-calendar-grid">
+                <template x-for="(label, index) in weekdays" :key="index"
+                  ><small aria-hidden="true" x-text="label"></small
+                ></template>
+                <template x-for="date in days" :key="date.value"
+                  ><button x-bind="day(date)" x-text="date.day"></button
+                ></template>
+              </div>
+              <button class="ghost-button" type="button" @click="clear()">Clear range</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

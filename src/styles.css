@@ -1,0 +1,253 @@
+/* Optional presentation layer. Component behavior has no CSS dependency. */
+[x-cloak] {
+  display: none !important;
+}
+.ghost {
+  --ghost-accent: #5b46db;
+  --ghost-border: #dcdde6;
+  --ghost-muted: #626477;
+  color: #202136;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+}
+.ghost *,
+.ghost *::before,
+.ghost *::after {
+  box-sizing: border-box;
+}
+.ghost button,
+.ghost input,
+.ghost select,
+.ghost textarea {
+  font: inherit;
+}
+.ghost button {
+  cursor: pointer;
+}
+.ghost button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ghost :focus-visible {
+  outline: 3px solid #9985fa;
+  outline-offset: 3px;
+}
+.ghost-button,
+.ghost [role='tab'],
+.ghost [data-ghost-group-item] {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ghost-border);
+  border-radius: 0.5rem;
+  background: white;
+  color: inherit;
+}
+.ghost-button:hover:not(:disabled),
+.ghost [role='tab']:hover {
+  background: #f4f2ff;
+}
+.ghost-button[aria-pressed='true'],
+.ghost [role='tab'][aria-selected='true'],
+.ghost [data-ghost-group-item][aria-pressed='true'] {
+  background: var(--ghost-accent);
+  border-color: var(--ghost-accent);
+  color: white;
+}
+.ghost-field {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--ghost-border);
+  border-radius: 0.5rem;
+  background: white;
+  color: inherit;
+}
+.ghost-field[aria-invalid='true'] {
+  border-color: #b32636;
+}
+.ghost-error {
+  color: #b32636;
+  font-size: 0.875rem;
+}
+.ghost-card {
+  padding: 1.25rem;
+  border: 1px solid var(--ghost-border);
+  border-radius: 0.8rem;
+  background: white;
+}
+.ghost-card[data-selected] {
+  border-color: var(--ghost-accent);
+  box-shadow: 0 0 0 1px var(--ghost-accent);
+}
+.ghost-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+.ghost-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ghost-popover {
+  position: relative;
+}
+.ghost-options,
+.ghost-calendar,
+.ghost-tooltip {
+  position: absolute;
+  z-index: 10;
+  background: white;
+  border: 1px solid var(--ghost-border);
+  border-radius: 0.65rem;
+  box-shadow: 0 12px 36px #20213620;
+}
+.ghost-options {
+  inset: calc(100% + 0.4rem) 0 auto;
+  margin: 0;
+  padding: 0.4rem;
+  max-height: 16rem;
+  overflow: auto;
+  list-style: none;
+}
+.ghost-options [role='option'] {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+.ghost-options [data-active] {
+  background: #eeeaff;
+}
+.ghost-options [aria-selected='true'] {
+  font-weight: 700;
+}
+.ghost-options [aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ghost-accordion-trigger {
+  width: 100%;
+  padding: 1rem 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ghost-border);
+}
+.ghost-accordion-panel {
+  padding: 1rem 0;
+}
+.ghost-dialog {
+  max-width: min(30rem, calc(100vw - 2rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--ghost-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  color: inherit;
+}
+.ghost-dialog::backdrop {
+  background: #17162b80;
+}
+.ghost-slide {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+  border-radius: 0.6rem;
+  background: #f0edff;
+  padding: 1rem;
+}
+.ghost-switch {
+  width: 3rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 2rem;
+  background: #a8a8b7;
+  padding: 0.2rem;
+}
+.ghost-switch::before {
+  content: '';
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.15s;
+}
+.ghost-switch[aria-checked='true'] {
+  background: var(--ghost-accent);
+}
+.ghost-switch[aria-checked='true']::before {
+  transform: translateX(1.25rem);
+}
+.ghost-tooltip {
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.4rem 0.65rem;
+  top: 100%;
+  left: 0;
+  color: white;
+  background: #202136;
+  font-size: 0.85rem;
+}
+.ghost-notifications {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+.ghost-notification {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--ghost-border);
+  border-left: 4px solid var(--ghost-accent);
+  border-radius: 0.65rem;
+  box-shadow: 0 8px 30px #20213620;
+}
+.ghost-calendar {
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 3rem));
+  padding: 0.8rem;
+}
+.ghost-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.15rem;
+  text-align: center;
+}
+.ghost-calendar-grid button {
+  border: 0;
+  background: transparent;
+  border-radius: 0.3rem;
+  padding: 0.4rem 0;
+  color: inherit;
+}
+.ghost-calendar-grid button:hover {
+  background: #eeeaff;
+}
+.ghost-calendar-grid [data-outside] {
+  color: var(--ghost-muted);
+}
+.ghost-calendar-grid [aria-pressed='true'] {
+  background: var(--ghost-accent);
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-switch::before {
+    transition: none;
+  }
+}
+
+.ghost-calendar-grid [data-in-range] {
+  background: #eeeaff;
+  color: #202136;
+  border-radius: 0;
+}

@@ -1,0 +1,72 @@
+{
+  "name": "ghost-components",
+  "version": "1.0.0",
+  "description": "Composable, tree-shakeable Alpine.js UI components.",
+  "keywords": [
+    "alpine",
+    "alpinejs",
+    "components",
+    "esbuild",
+    "headless",
+    "tree-shaking"
+  ],
+  "license": "ISC",
+  "author": "",
+  "files": [
+    "dist",
+    "!dist/demo*",
+    "src/styles.css",
+    "types",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/cdn.js",
+    "./dist/cdn.min.js"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "unpkg": "./dist/cdn.min.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./src/styles.css",
+    "./cdn": "./dist/cdn.min.js",
+    "./*": {
+      "types": "./types/*.d.ts",
+      "import": "./dist/*.js",
+      "require": "./dist/*.cjs"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint src scripts test examples",
+    "test": "npm run build && npm run test:types && node --test test/*.test.js",
+    "test:types": "tsc -p test/tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "alpinejs": "^3.14.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "oxfmt": "^0.70.0",
+    "oxlint": "^1.85.0",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "alpinejs": "^3.14.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
