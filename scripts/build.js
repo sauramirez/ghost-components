@@ -1,5 +1,7 @@
 import { build } from 'esbuild';
-import { mkdir, readdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+
+import { compileStyles } from './styles.js';
 
 await mkdir('dist', { recursive: true });
 // Only remove generated outputs, never source files.
@@ -8,6 +10,22 @@ for (const file of await readdir('dist')) {
 }
 const names = [
   'index',
+  'aspect-ratio',
+  'avatar',
+  'collapsible',
+  'label',
+  'meter',
+  'progress',
+  'separator',
+
+  'command',
+  'context-menu',
+  'dropdown-menu',
+  'menubar',
+  'navigation-menu',
+  'pagination',
+  'toolbar',
+
   'accordion',
   'button',
   'button-group',
@@ -16,6 +34,7 @@ const names = [
   'combobox',
   'date-picker',
   'date-range',
+  'date-time',
   'dialog',
   'input',
   'modal',
@@ -55,3 +74,5 @@ for (const minify of [false, true]) {
     sourcemap: true,
   });
 }
+
+await writeFile('dist/styles.css', await compileStyles('src/styles.css', 'dist/styles.css'));

@@ -1,244 +1,238 @@
-/* Optional presentation layer. Component behavior has no CSS dependency. */
+/* UnoCSS source. Import ghost-components/styles.css for the compiled stylesheet. */
 [x-cloak] {
   display: none !important;
 }
-.ghost {
+/* Low-specificity defaults allow application classes to override any token. */
+:where(.ghost, [data-ghost-theme]) {
+  color-scheme: light;
   --ghost-accent: #5b46db;
+  --ghost-on-accent: #ffffff;
   --ghost-border: #dcdde6;
   --ghost-muted: #626477;
-  color: #202136;
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  line-height: 1.5;
+  --ghost-ink: #202136;
+  --ghost-background: #f8f8fc;
+  --ghost-surface: #ffffff;
+  --ghost-hover: #f4f2ff;
+  --ghost-soft: #eeeaff;
+  --ghost-danger: #b32636;
+  --ghost-focus: #9985fa;
+  --ghost-switch-track: #a8a8b7;
+  --ghost-switch-thumb: #ffffff;
+  --ghost-tooltip-background: #202136;
+  --ghost-tooltip-text: #ffffff;
+  --ghost-backdrop: #17162b80;
+  --ghost-shadow-color: #20213620;
+  --ghost-font: ui-sans-serif, system-ui, sans-serif;
+  --ghost-radius: 0.5rem;
+  --ghost-radius-panel: 0.65rem;
+  --ghost-radius-card: 0.8rem;
+  --ghost-radius-dialog: 1rem;
+  --ghost-radius-item: 0.3rem;
+}
+:where([data-ghost-theme='dark']) {
+  color-scheme: dark;
+  --ghost-accent: #b5a5ff;
+  --ghost-on-accent: #21164b;
+  --ghost-border: #454459;
+  --ghost-muted: #cbc8dc;
+  --ghost-ink: #f7f5ff;
+  --ghost-background: #171622;
+  --ghost-surface: #242333;
+  --ghost-hover: #353047;
+  --ghost-soft: #3c3455;
+  --ghost-danger: #ff9aa6;
+  --ghost-focus: #c7bbff;
+  --ghost-switch-track: #656279;
+  --ghost-switch-thumb: #ffffff;
+  --ghost-tooltip-background: #eeebfa;
+  --ghost-tooltip-text: #211e30;
+  --ghost-backdrop: #080711b3;
+  --ghost-shadow-color: #00000066;
+}
+@media (prefers-color-scheme: dark) {
+  :where([data-ghost-theme='auto']) {
+    color-scheme: dark;
+    --ghost-accent: #b5a5ff;
+    --ghost-on-accent: #21164b;
+    --ghost-border: #454459;
+    --ghost-muted: #cbc8dc;
+    --ghost-ink: #f7f5ff;
+    --ghost-background: #171622;
+    --ghost-surface: #242333;
+    --ghost-hover: #353047;
+    --ghost-soft: #3c3455;
+    --ghost-danger: #ff9aa6;
+    --ghost-focus: #c7bbff;
+    --ghost-switch-track: #656279;
+    --ghost-switch-thumb: #ffffff;
+    --ghost-tooltip-background: #eeebfa;
+    --ghost-tooltip-text: #211e30;
+    --ghost-backdrop: #080711b3;
+    --ghost-shadow-color: #00000066;
+  }
+}
+:where(.ghost, [data-ghost-theme]) {
+  @apply text-ink;
+}
+.ghost {
+  @apply leading-normal;
+  font-family: var(--ghost-font);
+  accent-color: var(--ghost-accent);
 }
 .ghost *,
 .ghost *::before,
 .ghost *::after {
-  box-sizing: border-box;
+  @apply box-border;
 }
 .ghost button,
 .ghost input,
 .ghost select,
 .ghost textarea {
   font: inherit;
+  color: inherit;
 }
 .ghost button {
-  cursor: pointer;
+  @apply cursor-pointer;
 }
 .ghost button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  @apply opacity-70 cursor-not-allowed;
 }
 .ghost :focus-visible {
-  outline: 3px solid #9985fa;
+  outline: 3px solid var(--ghost-focus);
   outline-offset: 3px;
 }
 .ghost-button,
 .ghost [role='tab'],
 .ghost [data-ghost-group-item] {
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--ghost-border);
-  border-radius: 0.5rem;
-  background: white;
-  color: inherit;
+  @apply py-[0.6rem] px-4 border border-solid border-border rounded-[var(--ghost-radius)] bg-surface text-inherit;
 }
 .ghost-button:hover:not(:disabled),
 .ghost [role='tab']:hover {
-  background: #f4f2ff;
+  @apply bg-hover;
 }
 .ghost-button[aria-pressed='true'],
+.ghost-button[aria-pressed='true']:hover:not(:disabled),
 .ghost [role='tab'][aria-selected='true'],
 .ghost [data-ghost-group-item][aria-pressed='true'] {
-  background: var(--ghost-accent);
-  border-color: var(--ghost-accent);
-  color: white;
+  @apply bg-accent border-accent text-on-accent;
 }
 .ghost-field {
-  display: block;
-  width: 100%;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--ghost-border);
-  border-radius: 0.5rem;
-  background: white;
-  color: inherit;
+  @apply block w-full py-[0.65rem] px-[0.8rem] border border-solid border-border rounded-[var(--ghost-radius)] bg-surface text-inherit;
+}
+.ghost-field::placeholder {
+  @apply text-muted;
+  opacity: 1;
 }
 .ghost-field[aria-invalid='true'] {
-  border-color: #b32636;
+  @apply border-danger;
 }
 .ghost-error {
-  color: #b32636;
-  font-size: 0.875rem;
+  @apply text-danger text-[0.875rem];
 }
 .ghost-card {
-  padding: 1.25rem;
-  border: 1px solid var(--ghost-border);
-  border-radius: 0.8rem;
-  background: white;
+  @apply p-5 border border-solid border-border rounded-[var(--ghost-radius-card)] bg-surface;
 }
 .ghost-card[data-selected] {
-  border-color: var(--ghost-accent);
+  @apply border-accent;
   box-shadow: 0 0 0 1px var(--ghost-accent);
 }
 .ghost-stack {
-  display: grid;
-  gap: 0.75rem;
+  @apply grid gap-3;
 }
 .ghost-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  @apply flex items-center gap-2 flex-wrap;
 }
 .ghost-popover {
-  position: relative;
+  @apply relative;
 }
 .ghost-options,
 .ghost-calendar,
 .ghost-tooltip {
-  position: absolute;
-  z-index: 10;
-  background: white;
-  border: 1px solid var(--ghost-border);
-  border-radius: 0.65rem;
-  box-shadow: 0 12px 36px #20213620;
+  @apply absolute z-10 bg-surface border border-solid border-border rounded-[var(--ghost-radius-panel)];
+  box-shadow: 0 12px 36px var(--ghost-shadow-color);
 }
 .ghost-options {
   inset: calc(100% + 0.4rem) 0 auto;
-  margin: 0;
-  padding: 0.4rem;
-  max-height: 16rem;
-  overflow: auto;
-  list-style: none;
+  @apply m-0 p-[0.4rem] max-h-64 overflow-auto list-none;
 }
 .ghost-options [role='option'] {
-  padding: 0.5rem 0.7rem;
-  border-radius: 0.3rem;
-  cursor: pointer;
+  @apply py-2 px-[0.7rem] rounded-[var(--ghost-radius-item)] cursor-pointer;
 }
 .ghost-options [data-active] {
-  background: #eeeaff;
+  @apply bg-soft;
 }
 .ghost-options [aria-selected='true'] {
-  font-weight: 700;
+  @apply font-bold;
 }
 .ghost-options [aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: not-allowed;
+  @apply opacity-70 cursor-not-allowed;
 }
 .ghost-accordion-trigger {
-  width: 100%;
-  padding: 1rem 0;
-  border: 0;
-  background: transparent;
-  text-align: start;
-  font-weight: 600;
-  border-bottom: 1px solid var(--ghost-border);
+  @apply w-full py-4 px-0 border-0 bg-transparent text-start font-semibold border-b border-b-solid border-b-border;
 }
 .ghost-accordion-panel {
-  padding: 1rem 0;
+  @apply py-4 px-0;
 }
 .ghost-dialog {
   max-width: min(30rem, calc(100vw - 2rem));
-  width: 100%;
+  @apply w-full;
   max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  border: 1px solid var(--ghost-border);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  color: inherit;
+  @apply overflow-auto bg-surface border border-solid border-border rounded-[var(--ghost-radius-dialog)] p-6 text-inherit;
 }
 .ghost-dialog::backdrop {
-  background: #17162b80;
+  @apply bg-backdrop;
 }
 .ghost-slide {
-  display: grid;
-  place-items: center;
-  min-height: 10rem;
-  border-radius: 0.6rem;
-  background: #f0edff;
-  padding: 1rem;
+  @apply grid place-items-center min-h-40 rounded-[var(--ghost-radius-panel)] bg-soft p-4;
 }
 .ghost-switch {
-  width: 3rem;
-  height: 1.75rem;
-  border: 0;
-  border-radius: 2rem;
-  background: #a8a8b7;
-  padding: 0.2rem;
+  @apply w-12 h-7 border-0 rounded-[2rem] bg-switch-track p-[0.2rem];
 }
 .ghost-switch::before {
   content: '';
-  display: block;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: white;
+  @apply block w-[1.35rem] h-[1.35rem] rounded-full bg-switch-thumb;
   transition: transform 0.15s;
 }
 .ghost-switch[aria-checked='true'] {
-  background: var(--ghost-accent);
+  @apply bg-accent;
 }
 .ghost-switch[aria-checked='true']::before {
   transform: translateX(1.25rem);
 }
 .ghost-tooltip {
-  width: max-content;
-  max-width: 16rem;
-  padding: 0.4rem 0.65rem;
-  top: 100%;
-  left: 0;
-  color: white;
-  background: #202136;
-  font-size: 0.85rem;
+  @apply w-max max-w-64 py-[0.4rem] px-[0.65rem] top-full left-0 text-tooltip-text bg-tooltip-background text-[0.85rem];
 }
 .ghost-notifications {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 50;
-  display: grid;
-  gap: 0.5rem;
+  @apply fixed right-4 bottom-4 z-50 grid gap-2;
   max-width: min(24rem, calc(100vw - 2rem));
 }
 .ghost-notification {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-  background: white;
-  border: 1px solid var(--ghost-border);
-  border-left: 4px solid var(--ghost-accent);
-  border-radius: 0.65rem;
-  box-shadow: 0 8px 30px #20213620;
+  @apply flex items-center justify-between gap-4 p-4 bg-surface border border-solid border-border border-l-4 border-l-accent rounded-[var(--ghost-radius-panel)];
+  box-shadow: 0 8px 30px var(--ghost-shadow-color);
 }
 .ghost-calendar {
   top: calc(100% + 0.4rem);
-  left: 0;
+  @apply left-0;
   width: min(20rem, calc(100vw - 3rem));
-  padding: 0.8rem;
+  @apply p-[0.8rem];
 }
 .ghost-calendar-grid {
-  display: grid;
+  @apply grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.15rem;
-  text-align: center;
+  @apply gap-[0.15rem] text-center;
 }
 .ghost-calendar-grid button {
-  border: 0;
-  background: transparent;
-  border-radius: 0.3rem;
-  padding: 0.4rem 0;
-  color: inherit;
+  @apply border-0 bg-transparent rounded-[var(--ghost-radius-item)] py-[0.4rem] px-0 text-inherit;
 }
 .ghost-calendar-grid button:hover {
-  background: #eeeaff;
+  @apply bg-soft;
 }
 .ghost-calendar-grid [data-outside] {
-  color: var(--ghost-muted);
+  @apply text-muted;
 }
-.ghost-calendar-grid [aria-pressed='true'] {
-  background: var(--ghost-accent);
-  color: white;
+.ghost-calendar-grid [aria-pressed='true'],
+.ghost-calendar-grid [aria-pressed='true']:hover {
+  @apply bg-accent text-on-accent;
 }
 @media (prefers-reduced-motion: reduce) {
   .ghost-switch::before {
@@ -246,8 +240,100 @@
   }
 }
 
-.ghost-calendar-grid [data-in-range] {
-  background: #eeeaff;
-  color: #202136;
-  border-radius: 0;
+.ghost-calendar-grid [data-in-range],
+.ghost-calendar-grid [data-in-range]:hover {
+  @apply bg-soft text-ink rounded-none;
+}
+
+.ghost-menu {
+  @apply absolute z-10 grid gap-1 bg-surface text-ink border border-solid border-border p-2;
+  min-width: 12rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  border-radius: var(--ghost-radius-panel);
+  box-shadow: 0 12px 36px var(--ghost-shadow-color);
+}
+.ghost-menu [role='menuitem'],
+.ghost-command [role='option'] {
+  @apply block w-full text-start border-0 bg-transparent text-ink px-3 py-2;
+  border-radius: var(--ghost-radius-item);
+}
+.ghost-menu [role='menuitem']:focus,
+.ghost-menu [role='menuitem']:hover:not(:disabled),
+.ghost-command [data-active] {
+  @apply bg-soft text-ink;
+}
+.ghost-command {
+  @apply grid gap-2;
+}
+.ghost-command [role='listbox'] {
+  @apply max-h-64 overflow-auto;
+}
+.ghost-command [aria-disabled='true'] {
+  @apply text-muted cursor-not-allowed;
+}
+.ghost-button[aria-current='page'],
+.ghost-button[aria-current='page']:hover:not(:disabled) {
+  @apply bg-accent text-on-accent border-accent;
+}
+.ghost-menu a {
+  @apply text-ink px-3 py-2;
+}
+
+.ghost-aspect-ratio {
+  @apply relative w-full overflow-hidden;
+}
+.ghost-aspect-ratio > img,
+.ghost-aspect-ratio > video {
+  @apply block w-full h-full object-cover;
+}
+.ghost-avatar {
+  @apply inline-grid w-12 h-12 overflow-hidden rounded-full bg-soft text-ink;
+}
+.ghost-avatar > img,
+.ghost-avatar > [data-avatar-fallback] {
+  grid-area: 1 / 1;
+  @apply w-full h-full;
+}
+.ghost-avatar > img {
+  @apply object-cover;
+}
+.ghost-avatar > [data-avatar-fallback] {
+  @apply grid place-items-center font-semibold;
+}
+.ghost-label {
+  @apply block font-semibold;
+}
+.ghost-meter,
+.ghost-progress {
+  @apply w-full h-2 overflow-hidden bg-soft rounded-full;
+}
+.ghost-meter-fill,
+.ghost-progress-fill {
+  @apply h-full bg-accent rounded-full;
+}
+.ghost-progress-fill[data-state='indeterminate'] {
+  animation: ghost-progress 1.5s ease-in-out infinite alternate;
+}
+@keyframes ghost-progress {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-progress-fill[data-state='indeterminate'] {
+    animation: none;
+  }
+}
+.ghost-separator {
+  @apply border-0 bg-border;
+}
+.ghost-separator[data-orientation='horizontal'] {
+  @apply w-full h-px my-3;
+}
+.ghost-separator[data-orientation='vertical'] {
+  @apply w-px self-stretch mx-3;
+  min-height: 1em;
 }

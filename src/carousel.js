@@ -78,12 +78,14 @@ export function carouselData({ count = 0, value = 0, loop = true, interval = 0 }
       },
     },
     track: {
+      'aria-atomic': 'false',
       ':aria-live'() {
         return this.playing ? 'off' : 'polite';
       },
     },
     previousButton: {
       type: 'button',
+      'aria-label': 'Previous slide',
       ':disabled'() {
         return !this.canPrevious;
       },
@@ -93,6 +95,7 @@ export function carouselData({ count = 0, value = 0, loop = true, interval = 0 }
     },
     nextButton: {
       type: 'button',
+      'aria-label': 'Next slide',
       ':disabled'() {
         return !this.canNext;
       },

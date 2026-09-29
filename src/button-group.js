@@ -11,6 +11,7 @@ export function buttonGroupData({
     multiple,
     disabled,
     orientation,
+    focusedItem: null,
     isSelected(key) {
       return this.multiple ? this.value.includes(key) : this.value === key;
     },
@@ -23,11 +24,23 @@ export function buttonGroupData({
         : key;
       emit(this, 'button-group-change', { value: this.multiple ? [...this.value] : this.value });
     },
-    group: { role: 'group' },
+    group: {
+      role: 'group',
+      ':aria-disabled'() {
+        return this.disabled;
+      },
+    },
     item(key, disabled = false) {
       return {
         type: 'button',
         'data-ghost-group-item': '',
+        'x-init': () => {
+          if (this.focusedItem === null && !disabled) this.focusedItem = key;
+        },
+        ':tabindex': () => (!this.disabled && !disabled && this.focusedItem === key ? 0 : -1),
+        '@focus': () => {
+          this.focusedItem = key;
+        },
         ':aria-pressed': () => this.isSelected(key),
         ':disabled': () => this.disabled || disabled,
         '@click': () => {

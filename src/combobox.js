@@ -69,6 +69,7 @@ export function comboboxData({ items = [], value = null, disabled = false } = {}
       role: 'combobox',
       autocomplete: 'off',
       'aria-autocomplete': 'list',
+      'aria-haspopup': 'listbox',
       ':disabled'() {
         return this.disabled;
       },
@@ -128,7 +129,7 @@ export function comboboxData({ items = [], value = null, disabled = false } = {}
         role: 'option',
         ':id': () => uid(this, 'option', key),
         ':aria-selected': () => this.value === key,
-        ':aria-disabled': () => current()?.disabled ?? true,
+        ':aria-disabled': () => this.disabled || (current()?.disabled ?? true),
         ':data-active': () => (this.filteredItems[this.active]?.value === key ? '' : null),
         '@pointermove': () => {
           if (!current()?.disabled)

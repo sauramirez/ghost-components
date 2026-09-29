@@ -1,3 +1,4 @@
+import 'ghost-components/styles.css';
 import Alpine from 'alpinejs';
 import ghost from 'ghost-components';
 

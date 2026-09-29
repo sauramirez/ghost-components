@@ -1,4 +1,5 @@
 import { context } from 'esbuild';
+import { stylesPlugin } from './styles.js';
 
 const ctx = await context({
   entryPoints: ['examples/main.js'],
@@ -6,6 +7,7 @@ const ctx = await context({
   bundle: true,
   format: 'esm',
   sourcemap: true,
+  plugins: [stylesPlugin()],
   alias: { 'ghost-components': './src/index.js' },
 });
 await ctx.watch();

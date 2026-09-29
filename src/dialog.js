@@ -1,4 +1,4 @@
-import { emit } from './utils.js';
+import { emit, uid } from './utils.js';
 
 // Native <dialog> provides top-layer rendering, focus containment, and inertness.
 export function dialogData({ open = false, dismissible = true } = {}) {
@@ -6,9 +6,11 @@ export function dialogData({ open = false, dismissible = true } = {}) {
   let opener;
   let disposed = false;
   return {
+    _ghostId: null,
     open: !!open,
     dismissible,
     init() {
+      this._ghostId = this.$id('ghost');
       this.$watch('open', () => this.sync());
       this.$nextTick(() => {
         if (!disposed) this.sync();
@@ -40,6 +42,13 @@ export function dialogData({ open = false, dismissible = true } = {}) {
     },
     trigger: {
       type: 'button',
+      'aria-haspopup': 'dialog',
+      ':aria-expanded'() {
+        return this.open;
+      },
+      ':aria-controls'() {
+        return uid(this, 'dialog');
+      },
       '@click'() {
         this.show();
       },
@@ -51,6 +60,10 @@ export function dialogData({ open = false, dismissible = true } = {}) {
       },
     },
     panel: {
+      'aria-modal': 'true',
+      ':id'() {
+        return uid(this, 'dialog');
+      },
       '@cancel'(event) {
         event.preventDefault();
         if (this.dismissible) this.close();

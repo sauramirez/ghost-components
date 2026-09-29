@@ -1,12 +1,15 @@
-import { emit } from './utils.js';
+import { emit, identity, uid } from './utils.js';
 
 export function inputData({
   value = '',
   disabled = false,
   required = false,
   validate = null,
+  describedBy = '',
 } = {}) {
   return {
+    ...identity(),
+    describedBy,
     value,
     disabled,
     required,
@@ -24,7 +27,24 @@ export function inputData({
       if (this.touched) this.check(element);
       emit(this, 'input-change', { value });
     },
+    errorMessage: {
+      ':id'() {
+        return uid(this, 'error');
+      },
+      'aria-live': 'polite',
+      'aria-atomic': 'true',
+      'x-text'() {
+        return this.touched ? this.error : '';
+      },
+    },
     control: {
+      'x-init'() {
+        if (!this.describedBy) this.describedBy = this.$el.getAttribute('aria-describedby') || '';
+      },
+      ':aria-describedby'() {
+        const errorId = this.touched && this.error ? this.$refs.error?.id : '';
+        return [this.describedBy, errorId].filter(Boolean).join(' ') || null;
+      },
       ':value'() {
         return this.value;
       },

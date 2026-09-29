@@ -15,7 +15,6 @@
   "files": [
     "dist",
     "!dist/demo*",
-    "src/styles.css",
     "types",
     "examples",
     "README.md",
@@ -37,7 +36,7 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./styles.css": "./src/styles.css",
+    "./styles.css": "./dist/styles.css",
     "./cdn": "./dist/cdn.min.js",
     "./*": {
       "types": "./types/*.d.ts",
@@ -50,18 +49,21 @@
     "dev": "node scripts/dev.js",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint": "oxlint src scripts test examples",
+    "lint": "oxlint src scripts test examples uno.config.js postcss.config.js",
     "test": "npm run build && npm run test:types && node --test test/*.test.js",
     "test:types": "tsc -p test/tsconfig.json",
     "prepack": "npm run build"
   },
   "devDependencies": {
+    "@unocss/postcss": "66.10.5",
     "alpinejs": "^3.14.0",
     "esbuild": "^0.25.0",
     "jsdom": "^26.0.0",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
-    "typescript": "^7.0.2"
+    "postcss": "8.5.28",
+    "typescript": "^7.0.2",
+    "unocss": "66.10.5"
   },
   "peerDependencies": {
     "alpinejs": "^3.14.0"

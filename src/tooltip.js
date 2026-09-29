@@ -39,7 +39,7 @@ export function tooltipData({ delay = 200 } = {}) {
     },
     trigger: {
       ':aria-describedby'() {
-        return this.open ? uid(this, 'tooltip') : null;
+        return uid(this, 'tooltip');
       },
       '@focus'() {
         focused = true;

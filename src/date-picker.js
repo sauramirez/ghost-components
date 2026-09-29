@@ -155,6 +155,9 @@ export function datePickerData({
     trigger: {
       type: 'button',
       'aria-haspopup': 'dialog',
+      ':id'() {
+        return uid(this, 'date-trigger');
+      },
       ':disabled'() {
         return this.disabled;
       },
@@ -171,6 +174,9 @@ export function datePickerData({
     },
     calendar: {
       role: 'dialog',
+      ':aria-labelledby'() {
+        return uid(this, 'date-trigger');
+      },
       ':id'() {
         return uid(this, 'calendar');
       },

@@ -40,6 +40,7 @@ export interface ButtonGroupOptions {
   orientation?: 'horizontal' | 'vertical';
 }
 export interface ButtonGroupData {
+  focusedItem: Key | null;
   value: Key | Key[] | null;
   multiple: boolean;
   disabled: boolean;
@@ -171,11 +172,22 @@ export interface DateRangeData extends Omit<DatePickerData, 'value'> {
   isSelected(value: string): boolean;
   isInRange(value: string): boolean;
 }
+/** value uses local YYYY-MM-DDTHH:mm; min/max use date-only YYYY-MM-DD. */
+export interface DateTimeOptions extends DatePickerOptions {}
+export interface DateTimeData extends DatePickerData {
+  selectedDate: string;
+  time: string;
+  readonly canConfirm: boolean;
+  setTime(time: string): void;
+  confirm(): void;
+  timeControl: Bindings;
+  confirmButton: Bindings;
+}
 export interface DialogOptions {
   open?: boolean;
   dismissible?: boolean;
 }
-export interface DialogData {
+export interface DialogData extends Identity {
   open: boolean;
   dismissible: boolean;
   init(): void;
@@ -188,12 +200,15 @@ export interface DialogData {
   panel: Bindings;
 }
 export interface InputOptions {
+  describedBy?: string;
   value?: string;
   disabled?: boolean;
   required?: boolean;
   validate?: ((value: string) => string | null | undefined) | null;
 }
-export interface InputData {
+export interface InputData extends Identity {
+  describedBy: string;
+  errorMessage: Bindings;
   value: string;
   disabled: boolean;
   required: boolean;
@@ -301,6 +316,7 @@ export function carouselData(options?: CarouselOptions): CarouselData;
 export function comboboxData(options?: ComboboxOptions): ComboboxData;
 export function datePickerData(options?: DatePickerOptions): DatePickerData;
 export function dateRangeData(options?: DateRangeOptions): DateRangeData;
+export function dateTimeData(options?: DateTimeOptions): DateTimeData;
 export function dialogData(options?: DialogOptions): DialogData;
 export function inputData(options?: InputOptions): InputData;
 export function modalData(options?: DialogOptions): DialogData;
@@ -319,6 +335,7 @@ export const carousel: Plugin;
 export const combobox: Plugin;
 export const datePicker: Plugin;
 export const dateRange: Plugin;
+export const dateTime: Plugin;
 export const dialog: Plugin;
 export const input: Plugin;
 export const modal: Plugin;
@@ -330,3 +347,220 @@ export const toggle: Plugin;
 export const tooltip: Plugin;
 declare const ghost: Plugin;
 export default ghost;
+
+export interface CommandOptions extends ComboboxOptions {}
+export interface CommandData extends ComboboxData {}
+export interface MenuItem {
+  value: Key;
+  label: string;
+  disabled?: boolean;
+}
+export interface DropdownMenuOptions {
+  items?: (Key | MenuItem)[];
+  disabled?: boolean;
+}
+export interface DropdownMenuData extends Identity {
+  items: MenuItem[];
+  disabled: boolean;
+  open: boolean;
+  active: number;
+  setItems(items: (Key | MenuItem)[]): void;
+  show(last?: boolean): void;
+  close(restoreFocus?: boolean): void;
+  focusItem(): void;
+  move(step: number): void;
+  choose(item?: MenuItem): void;
+  onKey(event: KeyboardEvent): void;
+  root: Bindings;
+  trigger: Bindings;
+  menu: Bindings;
+  item(item: MenuItem, index: number): Bindings;
+}
+export interface ContextMenuOptions extends DropdownMenuOptions {}
+export interface ContextMenuData extends DropdownMenuData {
+  x: number;
+  y: number;
+  showAt(x: number, y: number): void;
+}
+export interface MenubarMenu {
+  value: Key;
+  label: string;
+  disabled?: boolean;
+  items?: (Key | MenuItem)[];
+}
+export interface MenubarOptions {
+  menus?: MenubarMenu[];
+  disabled?: boolean;
+}
+export interface MenubarData extends DropdownMenuData {
+  menus: MenubarMenu[];
+  activeMenu: number;
+  bar: Bindings;
+  focusTrigger(): void;
+  openMenu(index: number, last?: boolean): void;
+  moveMenu(step: number, open?: boolean): void;
+  menuTrigger(index: number): Bindings;
+}
+export interface NavigationMenuOptions {
+  value?: Key | null;
+  disabled?: boolean;
+}
+export interface NavigationMenuData extends Identity {
+  value: Key | null;
+  disabled: boolean;
+  toggle(key: Key): void;
+  close(restoreFocus?: boolean): void;
+  root: Bindings;
+  trigger(key: Key, disabled?: boolean): Bindings;
+  panel(key: Key): Bindings;
+  link: Bindings;
+}
+export interface PaginationOptions {
+  total?: number;
+  pageSize?: number;
+  value?: number;
+  siblings?: number;
+  disabled?: boolean;
+}
+export interface PaginationData {
+  total: number;
+  pageSize: number;
+  value: number;
+  siblings: number;
+  disabled: boolean;
+  readonly pageCount: number;
+  readonly currentPage: number;
+  readonly pages: (number | 'ellipsis')[];
+  readonly canPrevious: boolean;
+  readonly canNext: boolean;
+  go(page: number): void;
+  previous(): void;
+  next(): void;
+  root: Bindings;
+  previousButton: Bindings;
+  nextButton: Bindings;
+  page(page: number): Bindings;
+}
+export interface ToolbarOptions {
+  orientation?: 'horizontal' | 'vertical';
+  disabled?: boolean;
+}
+export interface ToolbarData {
+  orientation: string;
+  disabled: boolean;
+  focusedItem: Key | null;
+  root: Bindings;
+  item(key: Key, disabled?: boolean): Bindings;
+}
+export function commandData(options?: CommandOptions): CommandData;
+export const command: Plugin;
+export function contextMenuData(options?: ContextMenuOptions): ContextMenuData;
+export const contextMenu: Plugin;
+export function dropdownMenuData(options?: DropdownMenuOptions): DropdownMenuData;
+export const dropdownMenu: Plugin;
+export function menubarData(options?: MenubarOptions): MenubarData;
+export const menubar: Plugin;
+export function navigationMenuData(options?: NavigationMenuOptions): NavigationMenuData;
+export const navigationMenu: Plugin;
+export function paginationData(options?: PaginationOptions): PaginationData;
+export const pagination: Plugin;
+export function toolbarData(options?: ToolbarOptions): ToolbarData;
+export const toolbar: Plugin;
+
+export interface AspectRatioOptions {
+  ratio?: number;
+}
+export interface AspectRatioData {
+  ratio: number;
+  root: Bindings;
+}
+export interface AvatarOptions {
+  src?: string;
+  alt?: string;
+}
+export interface AvatarData {
+  src: string;
+  alt: string;
+  status: 'idle' | 'loading' | 'loaded' | 'error';
+  init(): void;
+  checkImage(): void;
+  setStatus(status: 'loaded' | 'error'): void;
+  root: Bindings;
+  image: Bindings;
+  fallback: Bindings;
+}
+export interface CollapsibleOptions {
+  open?: boolean;
+  disabled?: boolean;
+}
+export interface CollapsibleData extends Identity {
+  open: boolean;
+  disabled: boolean;
+  toggle(): void;
+  root: Bindings;
+  trigger: Bindings;
+  panel: Bindings;
+}
+export interface LabelOptions {
+  for?: string | null;
+}
+export interface LabelData extends Identity {
+  target: string | null;
+  readonly controlId: string;
+  label: Bindings;
+  control: Bindings;
+}
+export interface MeterOptions {
+  value?: number;
+  min?: number;
+  max?: number;
+  valueText?: string | null;
+}
+export interface MeterData {
+  value: number;
+  min: number;
+  max: number;
+  valueText: string | null;
+  readonly currentValue: number;
+  readonly percentage: number;
+  root: Bindings;
+  indicator: Bindings;
+}
+export interface ProgressOptions {
+  value?: number | null;
+  max?: number;
+  valueText?: string | null;
+}
+export interface ProgressData {
+  value: number | null;
+  max: number;
+  valueText: string | null;
+  readonly currentValue: number | null;
+  readonly percentage: number | null;
+  readonly state: 'indeterminate' | 'complete' | 'loading';
+  root: Bindings;
+  indicator: Bindings;
+}
+export interface SeparatorOptions {
+  orientation?: 'horizontal' | 'vertical';
+  decorative?: boolean;
+}
+export interface SeparatorData {
+  orientation: string;
+  decorative: boolean;
+  root: Bindings;
+}
+export function aspectRatioData(options?: AspectRatioOptions): AspectRatioData;
+export const aspectRatio: Plugin;
+export function avatarData(options?: AvatarOptions): AvatarData;
+export const avatar: Plugin;
+export function collapsibleData(options?: CollapsibleOptions): CollapsibleData;
+export const collapsible: Plugin;
+export function labelData(options?: LabelOptions): LabelData;
+export const label: Plugin;
+export function meterData(options?: MeterOptions): MeterData;
+export const meter: Plugin;
+export function progressData(options?: ProgressOptions): ProgressData;
+export const progress: Plugin;
+export function separatorData(options?: SeparatorOptions): SeparatorData;
+export const separator: Plugin;

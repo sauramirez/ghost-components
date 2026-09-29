@@ -30,3 +30,55 @@ const rangeValue: DateRangeValue = { start: '2024-02-29', end: '2024-03-02' };
 dateRangeData({ value: rangeValue }).isInRange('2024-03-01');
 // @ts-expect-error date ranges require two string endpoints
 dateRangeData({ value: '2024-02-29' });
+
+import dateTime, { dateTimeData } from 'ghost-components/date-time';
+dateTime(alpine);
+const appointment = dateTimeData({ value: '2024-02-29T14:30' });
+appointment.setTime('09:00');
+appointment.confirm();
+// @ts-expect-error datetime values must be strings
+dateTimeData({ value: new Date() });
+
+import command, { commandData } from 'ghost-components/command';
+command(alpine);
+commandData();
+import contextMenu, { contextMenuData } from 'ghost-components/context-menu';
+contextMenu(alpine);
+contextMenuData();
+import dropdownMenu, { dropdownMenuData } from 'ghost-components/dropdown-menu';
+dropdownMenu(alpine);
+dropdownMenuData();
+import menubar, { menubarData } from 'ghost-components/menubar';
+menubar(alpine);
+menubarData();
+import navigationMenu, { navigationMenuData } from 'ghost-components/navigation-menu';
+navigationMenu(alpine);
+navigationMenuData();
+import pagination, { paginationData } from 'ghost-components/pagination';
+pagination(alpine);
+paginationData();
+import toolbar, { toolbarData } from 'ghost-components/toolbar';
+toolbar(alpine);
+toolbarData();
+
+import aspectRatio, { aspectRatioData } from 'ghost-components/aspect-ratio';
+aspectRatio(alpine);
+aspectRatioData();
+import avatar, { avatarData } from 'ghost-components/avatar';
+avatar(alpine);
+avatarData();
+import collapsible, { collapsibleData } from 'ghost-components/collapsible';
+collapsible(alpine);
+collapsibleData();
+import label, { labelData } from 'ghost-components/label';
+label(alpine);
+labelData();
+import meter, { meterData } from 'ghost-components/meter';
+meter(alpine);
+meterData();
+import progress, { progressData } from 'ghost-components/progress';
+progress(alpine);
+progressData();
+import separator, { separatorData } from 'ghost-components/separator';
+separator(alpine);
+separatorData();

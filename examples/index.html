@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ghost Components — Alpine.js examples</title>
-    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="../.demo/app.css" />
     <style>
       body {
         margin: 0;
-        background: #f8f8fc;
+        background: var(--ghost-background);
       }
       main {
         max-width: 1120px;
@@ -34,7 +34,7 @@
         margin: 0;
       }
       p {
-        color: #626477;
+        color: var(--ghost-muted);
       }
       .examples {
         display: grid;
@@ -44,12 +44,12 @@
       }
       .example {
         padding: 1.5rem;
-        border: 1px solid #e3e3ed;
+        border: 1px solid var(--ghost-border);
         border-radius: 1rem;
-        background: white;
+        background: var(--ghost-surface);
       }
       .eyebrow {
-        color: #5b46db;
+        color: var(--ghost-accent);
         font-size: 0.8rem;
         letter-spacing: 0.12em;
         font-weight: 700;
@@ -57,7 +57,7 @@
       }
       code {
         font-size: 0.85em;
-        background: #eeeafa;
+        background: var(--ghost-soft);
         padding: 0.1rem 0.3rem;
         border-radius: 0.25rem;
       }
@@ -72,18 +72,233 @@
     </style>
     <script type="module" src="../.demo/app.js"></script>
   </head>
-  <body class="ghost">
+  <body class="ghost" x-data="{ theme: 'auto' }" :data-ghost-theme="theme" data-ghost-theme="auto">
     <main>
       <header>
         <span class="eyebrow">Ghost / Alpine.js</span>
         <h1>Small pieces.<br />Your interface.</h1>
         <p>
-          Sixteen composable components. Bring your markup and styles, import only what you need.
+          Thirty-two composable components. Bring your markup and styles, import only what you need.
           Every example below is ready to copy from this page’s source.
         </p>
         <code>Alpine.plugin([combobox, tabs, modal])</code>
+        <label class="ghost-stack" style="margin-top: 1rem">
+          <span id="themes">Theme</span>
+          <select class="ghost-field" x-model="theme" aria-label="Theme">
+            <option value="auto">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
       </header>
-      <div class="examples">
+      <div class="examples" id="components">
+        <section class="example">
+          <h2>Aspect ratio</h2>
+          <div
+            class="ghost-aspect-ratio ghost-card"
+            x-data="ghostAspectRatio({ ratio: 16 / 9 })"
+            x-bind="root"
+          >
+            <span>16:9 media container</span>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Avatar</h2>
+          <div class="ghost-avatar" x-data="ghostAvatar({ alt: 'Alex Morgan' })" x-bind="root">
+            <img x-ref="image" x-bind="image" />
+            <span data-avatar-fallback x-bind="fallback">AM</span>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Collapsible</h2>
+          <div class="ghost-stack" x-data="ghostCollapsible()" x-bind="root">
+            <button class="ghost-button" x-bind="trigger">Show details</button>
+            <div x-bind="panel" x-cloak>Additional details can be shown or hidden.</div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Label</h2>
+          <div class="ghost-stack" x-data="ghostLabel()">
+            <label class="ghost-label" x-bind="label">Display name</label>
+            <input
+              class="ghost-field"
+              x-bind="control"
+              name="display_name"
+              placeholder="Your name"
+            />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Meter</h2>
+          <div
+            class="ghost-stack"
+            x-data="ghostMeter({ value: 65, valueText: '65 GB of 100 GB used' })"
+          >
+            <span>Storage usage</span>
+            <div class="ghost-meter" x-bind="root" aria-label="Storage usage">
+              <div class="ghost-meter-fill" x-bind="indicator"></div>
+            </div>
+            <small x-text="valueText"></small>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Progress</h2>
+          <div class="ghost-stack" x-data="ghostProgress({ value: 35 })">
+            <div class="ghost-progress" x-bind="root" aria-label="Upload progress">
+              <div class="ghost-progress-fill" x-bind="indicator"></div>
+            </div>
+            <span
+              role="status"
+              x-text="value === null ? 'Working…' : percentage + '% complete'"
+            ></span>
+            <div class="ghost-row">
+              <button
+                class="ghost-button"
+                type="button"
+                @click="value = Math.min(max, (value ?? 0) + 10)"
+              >
+                Advance
+              </button>
+              <button class="ghost-button" type="button" @click="value = null">
+                Indeterminate
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Separator</h2>
+          <p>First section</p>
+          <div
+            class="ghost-separator"
+            x-data="ghostSeparator({ decorative: false })"
+            x-bind="root"
+          ></div>
+          <p>Second section</p>
+        </section>
+        <section class="example">
+          <h2>Command</h2>
+          <div
+            class="ghost-command"
+            x-data="ghostCommand({ items: ['New project', 'Open settings', { value: 'archive', label: 'Archive project', disabled: true }] })"
+          >
+            <div x-bind="root">
+              <label class="ghost-stack"
+                >Search commands<input
+                  class="ghost-field"
+                  x-bind="control"
+                  placeholder="Type a command"
+              /></label>
+              <div x-ref="listbox" x-bind="listbox" aria-label="Commands">
+                <template x-for="(entry, index) in filteredItems" :key="entry.value">
+                  <div x-bind="option(entry, index)" x-text="entry.label"></div>
+                </template>
+              </div>
+              <p role="status" x-show="filteredItems.length === 0">No commands found.</p>
+            </div>
+            <p>Last command: <span x-text="value || 'None'"></span></p>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Dropdown menu</h2>
+          <div
+            class="ghost-popover"
+            x-data="ghostDropdownMenu({ items: ['Edit', 'Duplicate', { value: 'delete', label: 'Delete', disabled: true }] })"
+            x-bind="root"
+          >
+            <button class="ghost-button" x-ref="trigger" x-bind="trigger">Actions</button>
+            <div class="ghost-menu" x-ref="menu" x-bind="menu" aria-label="Actions" x-cloak>
+              <template x-for="(entry, index) in items" :key="entry.value"
+                ><button x-bind="item(entry, index)" x-text="entry.label"></button
+              ></template>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Context menu</h2>
+          <div x-data="ghostContextMenu({ items: ['Copy', 'Paste', 'Rename'] })" x-bind="root">
+            <div class="ghost-card" x-ref="trigger" x-bind="trigger">
+              Right-click here, or focus and press Shift + F10.
+            </div>
+            <div class="ghost-menu" x-ref="menu" x-bind="menu" aria-label="Context actions" x-cloak>
+              <template x-for="(entry, index) in items" :key="entry.value"
+                ><button x-bind="item(entry, index)" x-text="entry.label"></button
+              ></template>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Menubar</h2>
+          <div
+            class="ghost-popover"
+            x-data="ghostMenubar({ menus: [{ value: 'file', label: 'File', items: ['New', 'Open', 'Save'] }, { value: 'edit', label: 'Edit', items: ['Undo', 'Redo'] }] })"
+            x-bind="root"
+          >
+            <div class="ghost-row" x-ref="bar" x-bind="bar" aria-label="Editor menus">
+              <template x-for="(entry, index) in menus" :key="entry.value"
+                ><button
+                  class="ghost-button"
+                  x-bind="menuTrigger(index)"
+                  x-text="entry.label"
+                ></button
+              ></template>
+            </div>
+            <div class="ghost-menu" x-ref="menu" x-bind="menu" x-cloak>
+              <template x-for="(entry, index) in items" :key="entry.value"
+                ><button x-bind="item(entry, index)" x-text="entry.label"></button
+              ></template>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Navigation menu</h2>
+          <nav
+            class="ghost-row"
+            x-data="ghostNavigationMenu()"
+            x-bind="root"
+            aria-label="Example navigation"
+          >
+            <div class="ghost-popover">
+              <button class="ghost-button" x-bind="trigger('products')">Products</button>
+              <div class="ghost-menu" x-bind="panel('products')" x-cloak>
+                <a href="#components" x-bind="link">Components</a>
+                <a href="#themes" x-bind="link">Themes</a>
+              </div>
+            </div>
+            <div class="ghost-popover">
+              <button class="ghost-button" x-bind="trigger('resources')">Resources</button>
+              <div class="ghost-menu" x-bind="panel('resources')" x-cloak>
+                <a href="../README.md" x-bind="link">Documentation</a>
+              </div>
+            </div>
+          </nav>
+        </section>
+        <section class="example">
+          <h2>Pagination</h2>
+          <div x-data="ghostPagination({ total: 120, pageSize: 10 })">
+            <nav class="ghost-row" x-bind="root">
+              <button class="ghost-button" x-bind="previousButton">Previous</button>
+              <template x-for="(entry, index) in pages" :key="index">
+                <span>
+                  <template x-if="entry === 'ellipsis'"><span aria-hidden="true">…</span></template>
+                  <template x-if="entry !== 'ellipsis'"
+                    ><button class="ghost-button" x-bind="page(entry)" x-text="entry"></button
+                  ></template>
+                </span>
+              </template>
+              <button class="ghost-button" x-bind="nextButton">Next</button>
+            </nav>
+            <p aria-live="polite" x-text="'Page ' + currentPage + ' of ' + pageCount"></p>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Toolbar</h2>
+          <div class="ghost-row" x-data="ghostToolbar()" x-bind="root" aria-label="Formatting">
+            <button class="ghost-button" x-bind="item('bold')">Bold</button>
+            <button class="ghost-button" x-bind="item('italic')">Italic</button>
+            <button class="ghost-button" x-bind="item('underline', true)">Underline</button>
+          </div>
+        </section>
+
         <section class="example">
           <h2>Combobox</h2>
           <div
@@ -284,16 +499,9 @@
               type="email"
               name="email"
               x-bind="control"
-              aria-describedby="email-error"
               placeholder="you@example.com"
             />
-            <span
-              id="email-error"
-              class="ghost-error"
-              x-show="touched && error"
-              x-text="error"
-              x-cloak
-            ></span>
+            <span x-ref="error" class="ghost-error" x-bind="errorMessage" x-cloak></span>
           </div>
         </section>
         <section class="example">
@@ -373,6 +581,67 @@
                 ></template>
               </div>
               <button class="ghost-button" type="button" @click="clear()">Clear date</button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Date and time</h2>
+          <div class="ghost-popover" x-data="ghostDateTime({ weekStartsOn: 1 })" x-bind="root">
+            <button
+              class="ghost-button"
+              x-ref="trigger"
+              x-bind="trigger"
+              aria-label="Choose appointment date and time"
+              x-text="value.replace('T', ' ') || 'Choose date and time'"
+            ></button>
+            <input type="hidden" name="appointment_at" :value="value" />
+            <div
+              class="ghost-calendar ghost-stack"
+              x-ref="calendar"
+              x-bind="calendar"
+              aria-label="Choose appointment date and time"
+              x-cloak
+            >
+              <div class="ghost-row" style="justify-content: space-between">
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(-1)"
+                  aria-label="Previous month"
+                >
+                  ←
+                </button>
+                <strong aria-live="polite" x-text="monthLabel"></strong>
+                <button
+                  class="ghost-button"
+                  type="button"
+                  @click="moveMonth(1)"
+                  aria-label="Next month"
+                >
+                  →
+                </button>
+              </div>
+              <div class="ghost-calendar-grid">
+                <template x-for="(label, index) in weekdays" :key="index"
+                  ><small aria-hidden="true" x-text="label"></small
+                ></template>
+                <template x-for="date in days" :key="date.value"
+                  ><button x-bind="day(date)" x-text="date.day"></button
+                ></template>
+              </div>
+              <label class="ghost-stack">
+                <span>Time</span>
+                <input class="ghost-field" x-ref="time" x-bind="timeControl" />
+              </label>
+              <p
+                aria-live="polite"
+                x-text="selectedDate ? 'Selected date: ' + selectedDate : 'Choose a date, then a time'"
+              ></p>
+              <div class="ghost-row">
+                <button class="ghost-button" x-bind="confirmButton">Apply</button>
+                <button class="ghost-button" type="button" @click="close()">Cancel</button>
+                <button class="ghost-button" type="button" @click="clear()">Clear</button>
+              </div>
             </div>
           </div>
         </section>

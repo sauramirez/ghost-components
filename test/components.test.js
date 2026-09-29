@@ -10,10 +10,10 @@ function context(data) {
   return data;
 }
 
-test('all seventeen plugins register without accessing browser globals', () => {
+test('all thirty-two plugins register without accessing browser globals', () => {
   const providers = new Map();
   components.default({ data: (name, factory) => providers.set(name, factory) });
-  assert.equal(providers.size, 17);
+  assert.equal(providers.size, 32);
   for (const factory of providers.values()) assert.equal(typeof factory(), 'object');
 });
 
@@ -269,4 +269,51 @@ test('date range normalizes initial values and respects disabled state', () => {
   assert.equal(day[':aria-pressed'](), true);
   range.moveMonth(1);
   assert.match(range.monthLabel, /March/);
+});
+
+test('date time validates drafts and commits only when confirmed', () => {
+  const picker = context(components.dateTimeData({ min: '2024-02-01', max: '2024-03-31' }));
+  const events = [];
+  picker.$dispatch = (name, detail) => events.push({ name, detail });
+  picker.show();
+  picker.choose('2024-02-29');
+  picker.confirm();
+  assert.equal(picker.open, true);
+  assert.equal(picker.value, '');
+  picker.setTime('24:00');
+  assert.equal(picker.canConfirm, false);
+  picker.setTime('14:30');
+  picker.confirm();
+  assert.equal(picker.value, '2024-02-29T14:30');
+  assert.equal(picker.open, false);
+  assert.deepEqual(events, [
+    { name: 'ghost:date-time-change', detail: { value: '2024-02-29T14:30' } },
+  ]);
+  picker.show();
+  picker.choose('2024-03-01');
+  picker.setTime('09:00');
+  picker.close();
+  picker.show();
+  assert.equal(picker.selectedDate, '2024-02-29');
+  assert.equal(picker.time, '14:30');
+  picker.choose('2024-04-01');
+  assert.equal(picker.selectedDate, '2024-02-29');
+  picker.disabled = true;
+  picker.clear();
+  picker.setTime('12:00');
+  picker.confirm();
+  assert.equal(events.length, 1);
+  picker.disabled = false;
+  picker.clear();
+  assert.equal(picker.value, '');
+  assert.equal(picker.selectedDate, '');
+  assert.equal(picker.time, '');
+});
+
+test('date time accepts local minute values and rejects invalid initial values', () => {
+  for (const value of ['2024-02-30T12:00', '2024-02-29T24:00', '2024-02-29', '2024-02-29T12:00Z']) {
+    assert.equal(components.dateTimeData({ value }).value, '');
+  }
+  assert.equal(components.dateTimeData({ value: '2024-02-29T00:00' }).value, '2024-02-29T00:00');
+  assert.equal(components.dateTimeData({ value: '2024-02-29T12:00', min: '2024-03-01' }).value, '');
 });
