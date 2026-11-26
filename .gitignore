@@ -1,5 +1,9 @@
 node_modules/
 dist/
 .demo/
+docs/app.js*
+docs/app.css*
+docs/llms.txt
+docs/.nojekyll
 coverage/
 .DS_Store

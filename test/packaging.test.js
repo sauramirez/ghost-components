@@ -30,6 +30,12 @@ test('ESM and CommonJS root and individual entry points are usable', async () =>
     'ghost-components/toolbar',
 
     'ghost-components/modal',
+    'ghost-components/checkbox',
+    'ghost-components/link-preview',
+    'ghost-components/pin-input',
+    'ghost-components/popover',
+    'ghost-components/rating-group',
+    'ghost-components/slider',
   ]) {
     assert.equal(typeof (await import(path)).default, 'function');
     assert.equal(typeof require(path).default, 'function');
@@ -75,6 +81,12 @@ test('esbuild removes unused components from named root imports', async () => {
     'ghostNotifications',
     'ghostDialog',
     'ghostCarousel',
+    'ghostCheckbox',
+    'ghostLinkPreview',
+    'ghostPinInput',
+    'ghostPopover',
+    'ghostRatingGroup',
+    'ghostSlider',
   ])
     assert.ok(!code.includes(name), name);
   assert.ok(code.length < 1500, `Toggle-only output unexpectedly large: ${code.length} bytes`);
@@ -115,6 +127,12 @@ test('public stylesheet contains compiled UnoCSS component and state rules', asy
   assert.equal(
     rules.get(".ghost-switch[aria-checked='true']")['background-color'],
     'var(--ghost-accent)',
+  );
+  assert.equal(
+    rules.get('.ghost-notifications[data-stacked]:not([data-expanded]) > .ghost-notification')[
+      'grid-area'
+    ],
+    '1 / 1',
   );
 });
 
@@ -192,4 +210,52 @@ test('selected hover states keep matching foregrounds and backgrounds', async ()
   assert.equal(rules.get('.ghost button').cursor, 'pointer');
   assert.equal(rules.get('.ghost textarea').color, 'inherit');
   assert.equal(rules.get(':where(.ghost, [data-ghost-theme])').color, 'var(--ghost-ink)');
+});
+
+test('llms.txt and built GitHub Pages assets cover all 38 components', async () => {
+  const llms = await readFile('llms.txt', 'utf8');
+  const docsLlms = await readFile('docs/llms.txt', 'utf8');
+  assert.equal(llms, docsLlms);
+  for (const provider of [
+    'ghostAccordion',
+    'ghostAspectRatio',
+    'ghostAvatar',
+    'ghostButton',
+    'ghostButtonGroup',
+    'ghostCard',
+    'ghostCarousel',
+    'ghostCheckbox',
+    'ghostCollapsible',
+    'ghostCombobox',
+    'ghostCommand',
+    'ghostContextMenu',
+    'ghostDatePicker',
+    'ghostDateRange',
+    'ghostDateTime',
+    'ghostDialog',
+    'ghostDropdownMenu',
+    'ghostInput',
+    'ghostLabel',
+    'ghostLinkPreview',
+    'ghostMenubar',
+    'ghostMeter',
+    'ghostModal',
+    'ghostNavigationMenu',
+    'ghostNotifications',
+    'ghostPagination',
+    'ghostPinInput',
+    'ghostPopover',
+    'ghostProgress',
+    'ghostRadioGroup',
+    'ghostRatingGroup',
+    'ghostSelect',
+    'ghostSeparator',
+    'ghostSlider',
+    'ghostTabs',
+    'ghostToggle',
+    'ghostToolbar',
+    'ghostTooltip',
+  ]) {
+    assert.ok(llms.includes(provider), `llms.txt missing ${provider}`);
+  }
 });

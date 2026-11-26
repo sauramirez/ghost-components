@@ -1,4 +1,4 @@
-import { emit, identity, navigate, uid } from './utils.js';
+import { afterShow, emit, identity, navigate, uid } from './utils.js';
 
 export function navigationMenuData({ value = null, disabled = false } = {}) {
   return {
@@ -50,8 +50,10 @@ export function navigationMenuData({ value = null, disabled = false } = {}) {
           if (event.key === 'ArrowDown') {
             event.preventDefault();
             if (this.value !== key) this.toggle(key);
-            this.$nextTick(() =>
-              this.$root.querySelector(`[id="${uid(this, 'nav-panel', key)}"] a[href]`)?.focus(),
+            afterShow(
+              this,
+              () => this.$root.querySelector(`[id="${uid(this, 'nav-panel', key)}"]`),
+              (panel) => panel?.querySelector('a[href]')?.focus(),
             );
           } else navigate(event, '[data-ghost-nav-trigger]');
         },

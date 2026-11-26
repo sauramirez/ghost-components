@@ -15,6 +15,15 @@ export function identity() {
   };
 }
 
+export function afterShow(context, getPanel, callback) {
+  context.$nextTick(() => {
+    const panel = getPanel();
+    const raf = panel?.ownerDocument?.defaultView?.requestAnimationFrame;
+    if (panel?.style?.display === 'none' && raf) raf(() => callback(panel));
+    else callback(panel);
+  });
+}
+
 // Restrict keyboard navigation to this component, excluding nested instances.
 export function navigate(event, selector, orientation = 'horizontal') {
   const root = event.currentTarget.closest('[x-data]');

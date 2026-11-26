@@ -1,4 +1,4 @@
-import { emit, uid } from './utils.js';
+import { afterShow, emit, uid } from './utils.js';
 
 function parse(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return null;
@@ -87,8 +87,10 @@ export function datePickerData({
       if (restoreFocus) this.$refs.trigger?.focus();
     },
     focusDay() {
-      this.$nextTick(() =>
-        this.$refs.calendar?.querySelector(`[data-date="${this.focused}"]`)?.focus(),
+      afterShow(
+        this,
+        () => this.$refs.calendar,
+        (panel) => panel?.querySelector(`[data-date="${this.focused}"]`)?.focus(),
       );
     },
     choose(value) {

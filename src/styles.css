@@ -203,12 +203,32 @@
   @apply w-max max-w-64 py-[0.4rem] px-[0.65rem] top-full left-0 text-tooltip-text bg-tooltip-background text-[0.85rem];
 }
 .ghost-notifications {
-  @apply fixed right-4 bottom-4 z-50 grid gap-2;
+  @apply fixed right-4 bottom-4 z-50 grid gap-2 items-end;
+  width: min(24rem, calc(100vw - 2rem));
   max-width: min(24rem, calc(100vw - 2rem));
 }
 .ghost-notification {
   @apply flex items-center justify-between gap-4 p-4 bg-surface border border-solid border-border border-l-4 border-l-accent rounded-[var(--ghost-radius-panel)];
   box-shadow: 0 8px 30px var(--ghost-shadow-color);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+  transform-origin: bottom center;
+}
+.ghost-notification[data-type='danger'],
+.ghost-notification[data-type='error'] {
+  @apply border-l-danger;
+}
+.ghost-notifications[data-stacked]:not([data-expanded]) > .ghost-notification {
+  grid-area: 1 / 1;
+  transform: translateY(calc(var(--toast-index, 0) * -0.55rem))
+    scale(calc(1 - var(--toast-index, 0) * 0.05));
+}
+.ghost-notifications[data-stacked]:not([data-expanded]) > .ghost-notification:not([data-front]) {
+  @apply pointer-events-none;
+}
+.ghost-notification[data-hidden] {
+  @apply opacity-0 pointer-events-none;
 }
 .ghost-calendar {
   top: calc(100% + 0.4rem);
@@ -235,7 +255,8 @@
   @apply bg-accent text-on-accent;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ghost-switch::before {
+  .ghost-switch::before,
+  .ghost-notification {
     transition: none;
   }
 }
@@ -336,4 +357,31 @@
 .ghost-separator[data-orientation='vertical'] {
   @apply w-px self-stretch mx-3;
   min-height: 1em;
+}
+.ghost-checkbox {
+  @apply inline-grid place-items-center w-5 h-5 p-0 border border-solid border-border rounded-[var(--ghost-radius-item)] bg-surface text-on-accent font-bold leading-none;
+}
+.ghost-checkbox[aria-checked='true'],
+.ghost-checkbox[aria-checked='mixed'] {
+  @apply bg-accent border-accent text-on-accent;
+}
+.ghost-popover-panel,
+.ghost-link-preview {
+  @apply absolute z-10 left-0 bg-surface text-ink border border-solid border-border rounded-[var(--ghost-radius-panel)] p-4;
+  top: calc(100% + 0.4rem);
+  width: min(18rem, calc(100vw - 3rem));
+  box-shadow: 0 12px 36px var(--ghost-shadow-color);
+}
+.ghost-pin-input {
+  @apply w-10 h-11 text-center font-semibold border border-solid border-border rounded-[var(--ghost-radius)] bg-surface text-ink;
+}
+.ghost-rating-item {
+  @apply py-1 px-2 border border-solid border-border rounded-[var(--ghost-radius-item)] bg-surface text-muted;
+}
+.ghost-rating-item[data-highlighted],
+.ghost-rating-item[aria-checked='true'] {
+  @apply bg-accent border-accent text-on-accent;
+}
+.ghost-slider {
+  @apply w-full cursor-pointer;
 }

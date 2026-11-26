@@ -1,0 +1,463 @@
+# Ghost Components
+
+> Thirty-eight headless, composable, tree-shakeable Alpine.js 3 UI components with optional UnoCSS theme-token styles. Zero runtime dependencies beyond Alpine.js (`^3.14.0`).
+
+Ghost Components provides accessible UI primitives for Alpine.js applications. Components supply reactive state, keyboard navigation, ARIA relationships, and event handlers through `x-data` providers and `x-bind` objects while letting you author your own HTML and CSS.
+
+## Quick Reference for AI Agents
+
+- **Package name**: `ghost-components`
+- **Peer dependency**: `alpinejs` (`^3.14.0`)
+- **Root import**: `import ghost, { accordion, combobox, ... } from 'ghost-components'`
+- **Subpath import**: `import combobox, { comboboxData } from 'ghost-components/combobox'`
+- **Optional stylesheet**: `import 'ghost-components/styles.css'`
+- **CDN bundle**: `ghost-components/cdn` (`dist/cdn.min.js`, load with `defer` before Alpine)
+- **TypeScript declarations**: Included for root and all 38 component subpaths (`types/*.d.ts`)
+
+## Core Rules When Generating Markup
+
+1. **Register before `Alpine.start()`**:
+   ```js
+   import Alpine from 'alpinejs';
+   import { accordion, combobox, dialog, notifications } from 'ghost-components';
+   import 'ghost-components/styles.css';
+
+   Alpine.plugin([accordion, combobox, dialog, notifications]);
+   Alpine.start();
+   ```
+2. **Always include `[x-cloak]` CSS**:
+   If not importing `ghost-components/styles.css`, define `[x-cloak] { display: none !important; }`. Put `x-cloak` on panels, menus, calendars, dialogs, and popups that start hidden.
+3. **Use native HTML elements**:
+   - Bind button triggers/actions to `<button>`
+   - Bind text/range/pin controls to `<input>` (or `<textarea>` for `ghostInput`)
+   - Bind native selects to `<select>`
+   - Bind radio options to `<input>` inside `<label>` and `<fieldset>`
+   - Bind `ghostDialog` / `ghostModal` panels to native `<dialog x-ref="dialog">`
+4. **Preserve required `x-ref` attributes**:
+   - `ghostCombobox` / `ghostCommand`: `x-ref="listbox"` on the listbox element
+   - `ghostDatePicker` / `ghostDateRange`: `x-ref="trigger"` on trigger button, `x-ref="calendar"` on calendar element
+   - `ghostDateTime`: `x-ref="trigger"`, `x-ref="calendar"`, and `x-ref="time"` on the time `<input>`
+   - `ghostDropdownMenu` / `ghostContextMenu`: `x-ref="trigger"` on trigger, `x-ref="menu"` on menu element
+   - `ghostMenubar`: `x-ref="bar"` on menubar row, `x-ref="menu"` on shared menu element
+   - `ghostPopover`: `x-ref="trigger"` on trigger button, `x-ref="panel"` on popover panel
+   - `ghostDialog` / `ghostModal`: `x-ref="dialog"` on `<dialog>`
+   - `ghostAvatar`: `x-ref="image"` on `<img>` (and `data-avatar-fallback` on fallback element when using `.ghost-avatar`)
+   - `ghostInput`: `x-ref="error"` on the element bound with `x-bind="errorMessage"`
+5. **Supply accessible names**:
+   - Give controls visible text or a `<label>`.
+   - Name `<dialog>` elements with `aria-labelledby` pointing to their heading ID.
+   - Name `[role="tablist"]`, `[role="toolbar"]`, `[role="menubar"]`, `[role="listbox"]`, `[role="meter"]`, `[role="progressbar"]`, and `<nav>` with `aria-label` or `aria-labelledby`.
+6. **Theme scoping**:
+   - Optional CSS classes (`.ghost-*`) require a `.ghost` ancestor class.
+   - Set `data-ghost-theme="light"`, `"dark"`, or `"auto"` on the `.ghost` root container.
+
+---
+
+## Component Catalog (38 Components)
+
+Every component subpath `ghost-components/<subpath>` exports its Alpine plugin as `default` and its data factory as `<name>Data`. All plugins and `*Data` factories are also exported by name from `ghost-components`.
+
+### 1. Accordion (`ghost-components/accordion`)
+- **Provider**: `ghostAccordion({ value = [], multiple = false })`
+- **State & Methods**: `value` (array of open keys), `multiple`, `isOpen(key)`, `toggle(key)`
+- **Bindings**: `trigger(key, disabled = false)`, `panel(key)`
+- **Event**: `ghost:accordion-change` → `{ value: Key[] }`
+```html
+<div x-data="ghostAccordion({ value: ['shipping'], multiple: false })">
+  <h3><button class="ghost-accordion-trigger" x-bind="trigger('shipping')">Shipping</button></h3>
+  <div class="ghost-accordion-panel" x-bind="panel('shipping')" x-cloak>Ships in 2 business days.</div>
+</div>
+```
+
+### 2. Aspect Ratio (`ghost-components/aspect-ratio`)
+- **Provider**: `ghostAspectRatio({ ratio = 1 })` (throws `RangeError` if `ratio <= 0` or non-finite)
+- **State**: `ratio`
+- **Bindings**: `root`
+```html
+<div class="ghost-aspect-ratio" x-data="ghostAspectRatio({ ratio: 16 / 9 })" x-bind="root">
+  <img src="/cover.jpg" alt="Cover" />
+</div>
+```
+
+### 3. Avatar (`ghost-components/avatar`)
+- **Provider**: `ghostAvatar({ src = '', alt = '' })`
+- **State & Methods**: `src`, `alt`, `status` (`'idle' | 'loading' | 'loaded' | 'error'`), `checkImage()`, `setStatus(status)`
+- **Bindings**: `root`, `image`, `fallback`
+- **Event**: `ghost:avatar-status-change` → `{ status }`
+```html
+<div class="ghost-avatar" x-data="ghostAvatar({ src: '/user.png', alt: 'Alex Morgan' })" x-bind="root">
+  <img x-ref="image" x-bind="image" />
+  <span data-avatar-fallback x-bind="fallback">AM</span>
+</div>
+```
+
+### 4. Button (`ghost-components/button`)
+- **Provider**: `ghostButton({ disabled = false, loading = false, pressed = null })`
+- **State & Methods**: `disabled`, `loading`, `pressed` (`null` for standard button, `boolean` for toggle button), `run(asyncAction)` (serializes async work, sets `loading` while pending)
+- **Bindings**: `control`
+- **Event**: `ghost:button-click` → `{ pressed }`
+```html
+<div x-data="ghostButton({ pressed: false })">
+  <button class="ghost-button" x-bind="control" x-text="pressed ? 'Saved' : 'Save'"></button>
+</div>
+```
+
+### 5. Button Group / Toggle Group (`ghost-components/button-group`)
+- **Provider**: `ghostButtonGroup({ value = null, multiple = false, disabled = false, orientation = 'horizontal' })`
+- **State & Methods**: `value`, `multiple`, `disabled`, `orientation`, `focusedItem`, `isSelected(key)`, `select(key)`
+- **Bindings**: `group`, `item(key, disabled = false)`
+- **Event**: `ghost:button-group-change` → `{ value }`
+```html
+<div class="ghost-row" x-data="ghostButtonGroup({ value: 'week' })" x-bind="group" aria-label="View period">
+  <button x-bind="item('day')">Day</button>
+  <button x-bind="item('week')">Week</button>
+  <button x-bind="item('month')">Month</button>
+</div>
+```
+
+### 6. Card (`ghost-components/card`)
+- **Provider**: `ghostCard({ selected = false, disabled = false })`
+- **State & Methods**: `selected`, `disabled`, `toggle()`
+- **Bindings**: `panel`, `control`
+- **Event**: `ghost:card-change` → `{ selected }`
+```html
+<article class="ghost-card" x-data="ghostCard()" x-bind="panel">
+  <h3>Starter</h3>
+  <button class="ghost-button" x-bind="control" x-text="selected ? 'Selected' : 'Choose'"></button>
+</article>
+```
+
+### 7. Carousel (`ghost-components/carousel`)
+- **Provider**: `ghostCarousel({ count = 0, value = 0, loop = true, interval = 0 })`
+- **State & Methods**: `count`, `value`, `loop`, `interval`, `playing`, `canPrevious`, `canNext`, `go(index)`, `next()`, `previous()`, `play()`, `pause()`, `destroy()`
+- **Bindings**: `root`, `track`, `slide(index)`, `previousButton`, `nextButton`, `indicator(index)`
+- **Event**: `ghost:carousel-change` → `{ value }`
+```html
+<div class="ghost-stack" x-data="ghostCarousel({ count: 2 })" x-bind="root" aria-label="Highlights">
+  <div x-bind="track">
+    <div class="ghost-slide" x-bind="slide(0)">Slide 1</div>
+    <div class="ghost-slide" x-bind="slide(1)" x-cloak>Slide 2</div>
+  </div>
+  <div class="ghost-row">
+    <button class="ghost-button" x-bind="previousButton" aria-label="Previous slide">←</button>
+    <button class="ghost-button" x-bind="nextButton" aria-label="Next slide">→</button>
+  </div>
+</div>
+```
+
+### 8. Checkbox (`ghost-components/checkbox`)
+- **Provider**: `ghostCheckbox({ value = false, indeterminate = false, disabled = false, required = false })` (`value: 'indeterminate'` also supported)
+- **State & Methods**: `value` (boolean), `indeterminate` (boolean), `disabled`, `required`, `state` (`'checked' | 'unchecked' | 'indeterminate'`), `toggle()`, `setIndeterminate(flag = true)`
+- **Bindings**: `control`
+- **Event**: `ghost:checkbox-change` → `{ value, indeterminate }`
+```html
+<div class="ghost-row" x-data="ghostCheckbox({ value: 'indeterminate' })">
+  <button class="ghost-checkbox" x-bind="control" aria-labelledby="cb-label" x-text="indeterminate ? '–' : value ? '✓' : ''"></button>
+  <span id="cb-label">Accept terms</span>
+</div>
+```
+
+### 9. Collapsible (`ghost-components/collapsible`)
+- **Provider**: `ghostCollapsible({ open = false, disabled = false })`
+- **State & Methods**: `open`, `disabled`, `toggle()`
+- **Bindings**: `root`, `trigger`, `panel`
+- **Event**: `ghost:collapsible-change` → `{ open }`
+```html
+<div class="ghost-stack" x-data="ghostCollapsible()" x-bind="root">
+  <button class="ghost-button" x-bind="trigger">Toggle details</button>
+  <div x-bind="panel" x-cloak>Hidden content</div>
+</div>
+```
+
+### 10. Combobox (`ghost-components/combobox`)
+- **Provider**: `ghostCombobox({ items = [], value = null, disabled = false })`
+- **State & Methods**: `items` (`{ value, label, disabled }[]`), `value`, `disabled`, `query`, `open`, `active`, `selected`, `filteredItems`, `setItems(items)`, `show()`, `close()`, `choose(item)`, `move(step)`
+- **Bindings**: `root`, `control`, `listbox`, `option(item, index)`
+- **Event**: `ghost:combobox-change` → `{ value, item }`
+```html
+<div class="ghost-popover" x-data="ghostCombobox({ items: ['Alpine.js', 'Vue', 'React'] })" x-bind="root">
+  <label for="fw">Framework</label>
+  <input id="fw" class="ghost-field" x-bind="control" />
+  <ul class="ghost-options" x-ref="listbox" x-bind="listbox" aria-label="Frameworks" x-cloak>
+    <template x-for="(item, index) in filteredItems" :key="item.value">
+      <li x-bind="option(item, index)" x-text="item.label"></li>
+    </template>
+  </ul>
+</div>
+```
+
+### 11. Command (`ghost-components/command`)
+- **Provider**: `ghostCommand({ items = [], value = null, disabled = false })`
+- **State & Methods**: Inherits Combobox state (`open` stays `true` inline)
+- **Bindings**: `root`, `control`, `listbox`, `option(item, index)`
+- **Event**: `ghost:command-select` → `{ value, item }`
+```html
+<div class="ghost-command" x-data="ghostCommand({ items: ['New file', 'Open settings'] })">
+  <div x-bind="root">
+    <input class="ghost-field" x-bind="control" aria-label="Search commands" />
+    <div x-ref="listbox" x-bind="listbox" aria-label="Commands">
+      <template x-for="(entry, index) in filteredItems" :key="entry.value">
+        <div x-bind="option(entry, index)" x-text="entry.label"></div>
+      </template>
+    </div>
+  </div>
+</div>
+```
+
+### 12. Context Menu (`ghost-components/context-menu`)
+- **Provider**: `ghostContextMenu({ items = [], disabled = false })`
+- **State & Methods**: `items`, `disabled`, `open`, `active`, `x`, `y`, `showAt(x, y)`, `show(last?)`, `close(restoreFocus?)`, `move(step)`, `choose(item)`, `setItems(items)`
+- **Bindings**: `root`, `trigger`, `menu`, `item(item, index)`
+- **Event**: `ghost:context-menu-select` → `{ value, item }`
+```html
+<div x-data="ghostContextMenu({ items: ['Copy', 'Paste'] })" x-bind="root">
+  <div class="ghost-card" x-ref="trigger" x-bind="trigger">Right-click or press Shift+F10</div>
+  <div class="ghost-menu" x-ref="menu" x-bind="menu" aria-label="Context actions" x-cloak>
+    <template x-for="(entry, index) in items" :key="entry.value">
+      <button x-bind="item(entry, index)" x-text="entry.label"></button>
+    </template>
+  </div>
+</div>
+```
+
+### 13. Date Picker (`ghost-components/date-picker`)
+- **Provider**: `ghostDatePicker({ value = '', min = '', max = '', locale = 'en-US', weekStartsOn = 0, disabled = false })` (dates are local `YYYY-MM-DD`)
+- **State & Methods**: `value`, `min`, `max`, `locale`, `weekStartsOn`, `disabled`, `open`, `focused`, `month`, `monthLabel`, `weekdays`, `days`, `isAllowed(date)`, `show()`, `close(restoreFocus?)`, `choose(date)`, `clear()`, `moveMonth(amount, focus?)`, `moveTo(date, focus?)`
+- **Bindings**: `root`, `trigger`, `calendar`, `day(date)`
+- **Event**: `ghost:date-change` → `{ value }`
+```html
+<div class="ghost-popover" x-data="ghostDatePicker({ weekStartsOn: 1 })" x-bind="root">
+  <button class="ghost-button" x-ref="trigger" x-bind="trigger" x-text="value || 'Pick date'"></button>
+  <div class="ghost-calendar ghost-stack" x-ref="calendar" x-bind="calendar" x-cloak>
+    <div class="ghost-row">
+      <button class="ghost-button" type="button" @click="moveMonth(-1)" aria-label="Previous month">←</button>
+      <strong x-text="monthLabel"></strong>
+      <button class="ghost-button" type="button" @click="moveMonth(1)" aria-label="Next month">→</button>
+    </div>
+    <div class="ghost-calendar-grid">
+      <template x-for="(label, i) in weekdays" :key="i"><small x-text="label"></small></template>
+      <template x-for="date in days" :key="date.value"><button x-bind="day(date)" x-text="date.day"></button></template>
+    </div>
+  </div>
+</div>
+```
+
+### 14. Date Range (`ghost-components/date-range`)
+- **Provider**: `ghostDateRange({ value = { start: '', end: '' }, min = '', max = '', locale = 'en-US', weekStartsOn = 0, disabled = false })`
+- **State & Methods**: Extends Date Picker with `value: { start, end }`, `isSelected(date)`, `isInRange(date)`
+- **Bindings**: `root`, `trigger`, `calendar`, `day(date)` (adds `data-range-start`, `data-range-end`, `data-in-range`)
+- **Event**: `ghost:date-range-change` → `{ value: { start, end } }`
+
+### 15. Date Time (`ghost-components/date-time`)
+- **Provider**: `ghostDateTime({ value = '', min = '', max = '', locale = 'en-US', weekStartsOn = 0, disabled = false })` (`value` is local `YYYY-MM-DDTHH:mm`)
+- **State & Methods**: Extends Date Picker with `selectedDate`, `time`, `canConfirm`, `setTime(time)`, `confirm()`
+- **Bindings**: `root`, `trigger`, `calendar`, `day(date)`, `timeControl` (requires `x-ref="time"`), `confirmButton`
+- **Event**: `ghost:date-time-change` → `{ value }`
+
+### 16. Dialog (`ghost-components/dialog`) & 17. Modal (`ghost-components/modal`)
+- **Provider**: `ghostDialog({ open = false, dismissible = true })` / `ghostModal({ open = false, dismissible = true })`
+- **State & Methods**: `open`, `dismissible`, `show()`, `close(value = '')`, `sync()`, `destroy()`
+- **Bindings**: `trigger`, `panel` (on `<dialog x-ref="dialog">`), `closeButton`
+- **Event**: `ghost:dialog-close` → `{ value }`
+```html
+<div x-data="ghostDialog({ dismissible: true })">
+  <button class="ghost-button" x-bind="trigger">Open dialog</button>
+  <dialog class="ghost-dialog" x-ref="dialog" x-bind="panel" aria-labelledby="dlg-title">
+    <h2 id="dlg-title">Confirm</h2>
+    <button class="ghost-button" x-bind="closeButton" autofocus>Close</button>
+  </dialog>
+</div>
+```
+
+### 18. Dropdown Menu (`ghost-components/dropdown-menu`)
+- **Provider**: `ghostDropdownMenu({ items = [], disabled = false })`
+- **State & Methods**: `items`, `disabled`, `open`, `active`, `setItems(items)`, `show(last?)`, `close(restoreFocus?)`, `move(step)`, `choose(item)`
+- **Bindings**: `root`, `trigger` (`x-ref="trigger"`), `menu` (`x-ref="menu"`), `item(item, index)`
+- **Event**: `ghost:dropdown-menu-select` → `{ value, item }`
+
+### 19. Input (`ghost-components/input`)
+- **Provider**: `ghostInput({ value = '', disabled = false, required = false, validate = null, describedBy = '' })`
+- **State & Methods**: `value`, `disabled`, `required`, `touched`, `error`, `describedBy`, `set(value, element?)`, `check(element?)`
+- **Bindings**: `control`, `errorMessage` (on `x-ref="error"`)
+- **Event**: `ghost:input-change` → `{ value }`
+```html
+<div class="ghost-stack" x-data="ghostInput({ required: true })">
+  <label for="email-input">Email</label>
+  <input id="email-input" class="ghost-field" type="email" x-bind="control" />
+  <span x-ref="error" class="ghost-error" x-bind="errorMessage" x-cloak></span>
+</div>
+```
+
+### 20. Label (`ghost-components/label`)
+- **Provider**: `ghostLabel({ for: null })`
+- **State**: `target`, `controlId`
+- **Bindings**: `label`, `control`
+```html
+<div class="ghost-stack" x-data="ghostLabel()">
+  <label class="ghost-label" x-bind="label">Username</label>
+  <input class="ghost-field" x-bind="control" />
+</div>
+```
+
+### 21. Link Preview (`ghost-components/link-preview`)
+- **Provider**: `ghostLinkPreview({ openDelay = 300, closeDelay = 150, disabled = false })`
+- **State & Methods**: `open`, `openDelay`, `closeDelay`, `disabled`, `show()`, `hide(immediate = false)`, `destroy()`
+- **Bindings**: `root`, `trigger`, `content`
+- **Event**: `ghost:link-preview-change` → `{ open }`
+```html
+<div class="ghost-popover" x-data="ghostLinkPreview()" x-bind="root">
+  <a href="https://alpinejs.dev" x-bind="trigger">Alpine.js</a>
+  <div class="ghost-link-preview" x-bind="content" x-cloak>Preview details</div>
+</div>
+```
+
+### 22. Menubar (`ghost-components/menubar`)
+- **Provider**: `ghostMenubar({ menus = [], disabled = false })` (`menus`: `{ value, label, disabled?, items }[]`)
+- **State & Methods**: Extends Dropdown Menu with `menus`, `activeMenu`, `openMenu(index, last?)`, `moveMenu(step, open?)`, `focusTrigger()`
+- **Bindings**: `root`, `bar` (`x-ref="bar"`), `menuTrigger(index)`, `menu` (`x-ref="menu"`), `item(item, index)`
+- **Event**: `ghost:menubar-select` → `{ value, item }`
+
+### 23. Meter (`ghost-components/meter`)
+- **Provider**: `ghostMeter({ value = 0, min = 0, max = 100, valueText = null })`
+- **State**: `value`, `min`, `max`, `valueText`, `currentValue`, `percentage`
+- **Bindings**: `root`, `indicator`
+
+### 24. Navigation Menu (`ghost-components/navigation-menu`)
+- **Provider**: `ghostNavigationMenu({ value = null, disabled = false })`
+- **State & Methods**: `value`, `disabled`, `toggle(key)`, `close(restoreFocus = false)`
+- **Bindings**: `root`, `trigger(key, disabled = false)`, `panel(key)`, `link`
+- **Event**: `ghost:navigation-menu-change` → `{ value }`
+
+### 25. Notifications / Stacked Toast (`ghost-components/notifications`)
+- **Provider**: `ghostNotifications({ duration = 5000, max = 5, stacked = true, visible = 3, expanded = false })`
+- **State & Methods**: `items` (`{ id, message, type, duration }[]`), `duration`, `max`, `stacked`, `visible`, `expanded`, `stackIndex(id)`, `isVisible(id)`, `push(message, { type, duration })`, `dismiss(id)`, `pause(id)`, `resume(id)`, `pauseAll()`, `resumeAll()`, `expand()`, `collapse()`, `clear()`, `destroy()`
+- **Bindings**: `root` (also listens for `ghost:notify` on `window`), `region`, `notification(id)`
+- **Event**: `ghost:notification-show` → `{ id, message, type, duration }`
+```html
+<div x-data="ghostNotifications({ stacked: true, visible: 3 })" x-bind="root">
+  <button class="ghost-button" @click="push('Saved changes.', { type: 'success' })">Notify</button>
+  <div class="ghost-notifications" x-bind="region" aria-label="Notifications">
+    <template x-for="item in items" :key="item.id">
+      <div class="ghost-notification" x-bind="notification(item.id)">
+        <span x-text="item.message"></span>
+        <button class="ghost-button" @click="dismiss(item.id)" aria-label="Dismiss">×</button>
+      </div>
+    </template>
+  </div>
+</div>
+```
+
+### 26. Pagination (`ghost-components/pagination`)
+- **Provider**: `ghostPagination({ total = 0, pageSize = 10, value = 1, siblings = 1, disabled = false })`
+- **State & Methods**: `total`, `pageSize`, `value`, `siblings`, `disabled`, `pageCount`, `currentPage`, `pages` (`(number | 'ellipsis')[]`), `canPrevious`, `canNext`, `go(page)`, `previous()`, `next()`
+- **Bindings**: `root`, `previousButton`, `nextButton`, `page(number)`
+- **Event**: `ghost:pagination-change` → `{ value }`
+
+### 27. PIN Input (`ghost-components/pin-input`)
+- **Provider**: `ghostPinInput({ length = 6, value = '', disabled = false, type = 'text', mask = false, numeric = false })`
+- **State & Methods**: `length`, `disabled`, `type`, `mask`, `numeric`, `chars`, `value`, `isComplete`, `slots`, `focusInput(index)`, `setChar(index, raw)`, `paste(text, startIndex?)`, `clear()`
+- **Bindings**: `root`, `input(index)`, `hiddenInput`
+- **Events**: `ghost:pin-input-change` → `{ value, complete }`, `ghost:pin-input-complete` → `{ value }`
+```html
+<div class="ghost-stack" x-data="ghostPinInput({ length: 4, numeric: true })">
+  <div class="ghost-row" x-bind="root" aria-label="Verification code">
+    <template x-for="slot in slots" :key="slot">
+      <input class="ghost-pin-input" x-bind="input(slot)" />
+    </template>
+  </div>
+  <input name="code" x-bind="hiddenInput" />
+</div>
+```
+
+### 28. Popover (`ghost-components/popover`)
+- **Provider**: `ghostPopover({ open = false, disabled = false })`
+- **State & Methods**: `open`, `disabled`, `show()`, `close(restoreFocus = true)`, `toggle()`
+- **Bindings**: `root`, `trigger` (`x-ref="trigger"`), `panel` (`x-ref="panel"`), `closeButton`
+- **Event**: `ghost:popover-change` → `{ open }`
+```html
+<div class="ghost-popover" x-data="ghostPopover()" x-bind="root">
+  <button class="ghost-button" x-ref="trigger" x-bind="trigger">Share</button>
+  <div class="ghost-popover-panel" x-ref="panel" x-bind="panel" x-cloak>
+    <p>Share settings</p>
+    <button class="ghost-button" x-bind="closeButton">Done</button>
+  </div>
+</div>
+```
+
+### 29. Progress (`ghost-components/progress`)
+- **Provider**: `ghostProgress({ value = null, max = 100, valueText = null })` (`value: null` is indeterminate)
+- **State**: `value`, `max`, `valueText`, `currentValue`, `percentage`, `state` (`'indeterminate' | 'loading' | 'complete'`)
+- **Bindings**: `root`, `indicator`
+
+### 30. Radio Group (`ghost-components/radio-group`)
+- **Provider**: `ghostRadioGroup({ value = null, name = null, disabled = false })`
+- **State**: `value`, `name`, `disabled`
+- **Bindings**: `option(key, disabled = false)`
+- **Event**: `ghost:radio-change` → `{ value }`
+
+### 31. Rating Group (`ghost-components/rating-group`)
+- **Provider**: `ghostRatingGroup({ value = 0, max = 5, disabled = false, readOnly = false, allowClear = true })`
+- **State & Methods**: `value`, `max`, `disabled`, `readOnly`, `allowClear`, `hovered`, `focused`, `displayValue`, `items`, `select(rating)`, `clear()`, `focusItem(rating)`
+- **Bindings**: `root`, `item(rating)`
+- **Event**: `ghost:rating-change` → `{ value }`
+```html
+<div class="ghost-row" x-data="ghostRatingGroup({ value: 3, max: 5 })" x-bind="root" aria-label="Rating">
+  <template x-for="star in items" :key="star">
+    <button class="ghost-rating-item" x-bind="item(star)">★</button>
+  </template>
+</div>
+```
+
+### 32. Select (`ghost-components/select`)
+- **Provider**: `ghostSelect({ value = '', disabled = false, required = false, multiple = false })`
+- **State**: `value`, `disabled`, `required`, `multiple`
+- **Bindings**: `control`
+- **Event**: `ghost:select-change` → `{ value }`
+
+### 33. Separator (`ghost-components/separator`)
+- **Provider**: `ghostSeparator({ orientation = 'horizontal', decorative = true })`
+- **State**: `orientation`, `decorative`
+- **Bindings**: `root`
+
+### 34. Slider (`ghost-components/slider`)
+- **Provider**: `ghostSlider({ value = 0, min = 0, max = 100, step = 1, disabled = false, orientation = 'horizontal', valueText = null })`
+- **State & Methods**: `value`, `min`, `max`, `step`, `disabled`, `orientation`, `valueText`, `currentValue`, `percentage`, `set(next)`, `increment(multiplier = 1)`, `decrement(multiplier = 1)`, `onKey(event)`
+- **Bindings**: `root`, `control` (for `<input type="range">`), `indicator`, `thumb` (for custom `[role="slider"]`)
+- **Event**: `ghost:slider-change` → `{ value }`
+```html
+<div class="ghost-stack" x-data="ghostSlider({ value: 50, min: 0, max: 100, step: 5 })" x-bind="root">
+  <label for="vol">Volume</label>
+  <input id="vol" class="ghost-slider" x-bind="control" />
+</div>
+```
+
+### 35. Tabs (`ghost-components/tabs`)
+- **Provider**: `ghostTabs({ value = null, orientation = 'horizontal', manual = false })`
+- **State & Methods**: `value`, `orientation`, `manual`, `select(key)`
+- **Bindings**: `list`, `tab(key, disabled = false)`, `panel(key)`
+- **Event**: `ghost:tabs-change` → `{ value }`
+
+### 36. Toggle / Switch (`ghost-components/toggle`)
+- **Provider**: `ghostToggle({ value = false, disabled = false })`
+- **State & Methods**: `value`, `disabled`, `toggle()`
+- **Bindings**: `control` (`role="switch"`)
+- **Event**: `ghost:toggle-change` → `{ value }`
+
+### 37. Toolbar (`ghost-components/toolbar`)
+- **Provider**: `ghostToolbar({ orientation = 'horizontal', disabled = false })`
+- **State**: `orientation`, `disabled`, `focusedItem`
+- **Bindings**: `root`, `item(key, disabled = false)`
+
+### 38. Tooltip (`ghost-components/tooltip`)
+- **Provider**: `ghostTooltip({ delay = 200 })`
+- **State & Methods**: `open`, `delay`, `show()`, `hide()`, `destroy()`
+- **Bindings**: `root`, `trigger`, `content`
+
+---
+
+## Theme CSS Custom Properties (`ghost-components/styles.css`)
+
+Scoped to `:where(.ghost, [data-ghost-theme])` with automatic dark mode support via `data-ghost-theme="dark"` or `data-ghost-theme="auto"`:
+
+- Colors: `--ghost-accent`, `--ghost-on-accent`, `--ghost-border`, `--ghost-muted`, `--ghost-ink`, `--ghost-background`, `--ghost-surface`, `--ghost-hover`, `--ghost-soft`, `--ghost-danger`, `--ghost-focus`, `--ghost-switch-track`, `--ghost-switch-thumb`, `--ghost-tooltip-background`, `--ghost-tooltip-text`, `--ghost-backdrop`, `--ghost-shadow-color`
+- Typography & Radii: `--ghost-font`, `--ghost-radius`, `--ghost-radius-panel`, `--ghost-radius-card`, `--ghost-radius-dialog`, `--ghost-radius-item`

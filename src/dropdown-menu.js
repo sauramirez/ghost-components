@@ -1,4 +1,4 @@
-import { emit, identity, normalizeItems, uid } from './utils.js';
+import { afterShow, emit, identity, normalizeItems, uid } from './utils.js';
 
 export function dropdownMenuData({ items = [], disabled = false } = {}) {
   return {
@@ -28,11 +28,14 @@ export function dropdownMenuData({ items = [], disabled = false } = {}) {
       if (wasOpen && restoreFocus) this.$refs.trigger?.focus();
     },
     focusItem() {
-      this.$nextTick(() => {
-        const panel = this.$refs.menu;
-        const item = panel?.querySelector(`[data-menu-index="${this.active}"]`);
-        (item ?? panel)?.focus();
-      });
+      afterShow(
+        this,
+        () => this.$refs.menu,
+        (panel) => {
+          const item = panel?.querySelector(`[data-menu-index="${this.active}"]`);
+          (item ?? panel)?.focus();
+        },
+      );
     },
     move(step) {
       if (this.disabled) return;

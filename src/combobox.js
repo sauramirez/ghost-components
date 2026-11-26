@@ -1,4 +1,4 @@
-import { emit, uid, identity, normalizeItems } from './utils.js';
+import { afterShow, emit, uid, identity, normalizeItems } from './utils.js';
 
 export function comboboxData({ items = [], value = null, disabled = false } = {}) {
   return {
@@ -47,10 +47,11 @@ export function comboboxData({ items = [], value = null, disabled = false } = {}
         const index = (start + step * offset + items.length * 2) % items.length;
         if (!items[index].disabled) {
           this.active = index;
-          this.$nextTick(() =>
-            this.$refs.listbox
-              ?.querySelector('[data-active]')
-              ?.scrollIntoView?.({ block: 'nearest' }),
+          afterShow(
+            this,
+            () => this.$refs.listbox,
+            (panel) =>
+              panel?.querySelector('[data-active]')?.scrollIntoView?.({ block: 'nearest' }),
           );
           return;
         }

@@ -1,6 +1,6 @@
 # Ghost Components
 
-Thirty-two headless Alpine.js components. Use your own HTML and CSS, register only the components you need, and let your bundler remove unused code. No runtime dependencies beyond Alpine 3.
+Thirty-eight headless Alpine.js components. Use your own HTML and CSS, register only the components you need, and let your bundler remove unused code. No runtime dependencies beyond Alpine 3.
 
 ## Quick start
 
@@ -190,7 +190,7 @@ Every named plugin also has a `…Data` export (for example `radioGroupData`). T
 | `modal`                            | `ghostModal`          | `open: false`, `dismissible: true`                                                         | `trigger`, `panel`, `closeButton`                                                   |
 | `carousel`                         | `ghostCarousel`       | `count: 0`, `value: 0`, `loop: true`, `interval: 0`                                        | `root`, `track`, `slide(index)`, `previousButton`, `nextButton`, `indicator(index)` |
 | `tabs`                             | `ghostTabs`           | `value: null`, `orientation: 'horizontal'`, `manual: false`                                | `list`, `tab(key, disabled?)`, `panel(key)`                                         |
-| `notifications`                    | `ghostNotifications`  | `duration: 5000`, `max: 5`                                                                 | `root`, `region`, `notification(id)`                                                |
+| `notifications`                    | `ghostNotifications`  | `duration: 5000`, `max: 5`, `stacked: true`, `visible: 3`, `expanded: false`               | `root`, `region`, `notification(id)`                                                |
 | `toggle`                           | `ghostToggle`         | `value: false`, `disabled: false`                                                          | `control`                                                                           |
 | `tooltip`                          | `ghostTooltip`        | `delay: 200`                                                                               | `root`, `trigger`, `content`                                                        |
 | `radioGroup` / `radio-group`       | `ghostRadioGroup`     | `value: null`, `name: null`, `disabled: false`                                             | `option(key, disabled?)`                                                            |
@@ -216,6 +216,12 @@ Every named plugin also has a `…Data` export (for example `radioGroupData`). T
 | `meter`                            | `ghostMeter`          | `value, min, max, valueText`                                                               | `root, indicator`                                                                   |
 | `progress`                         | `ghostProgress`       | `value, max, valueText`                                                                    | `root, indicator`                                                                   |
 | `separator`                        | `ghostSeparator`      | `orientation, decorative`                                                                  | `root`                                                                              |
+| `checkbox`                         | `ghostCheckbox`       | `value: false`, `indeterminate: false`, `disabled: false`, `required: false`               | `control`                                                                           |
+| `popover`                          | `ghostPopover`        | `open: false`, `disabled: false`                                                           | `root`, `trigger`, `panel`, `closeButton`                                           |
+| `slider`                           | `ghostSlider`         | `value: 0`, `min: 0`, `max: 100`, `step: 1`, `disabled: false`, `orientation`, `valueText` | `root`, `control`, `indicator`, `thumb`                                             |
+| `pinInput` / `pin-input`           | `ghostPinInput`       | `length: 6`, `value: ''`, `disabled: false`, `type: 'text'`, `mask: false`, `numeric`      | `root`, `input(index)`, `hiddenInput`                                               |
+| `ratingGroup` / `rating-group`     | `ghostRatingGroup`    | `value: 0`, `max: 5`, `disabled: false`, `readOnly: false`, `allowClear: true`             | `root`, `item(rating)`                                                              |
+| `linkPreview` / `link-preview`     | `ghostLinkPreview`    | `openDelay: 300`, `closeDelay: 150`, `disabled: false`                                     | `root`, `trigger`, `content`                                                        |
 
 ### Aspect Ratio, Avatar, and Collapsible
 
@@ -312,7 +318,7 @@ The browser supplies focus containment, background inertness, and top-layer rend
 
 ### Notifications
 
-Call `push(message, { type, duration })` to get a notification ID. `dismiss(id)`, `clear()`, `pause(id)`, and `resume(id)` manage it. A zero duration stays until dismissed. Hover/focus pauses dismissal; leaving restarts the full duration. Exceeding `max` removes the oldest item. Use `x-text` for messages.
+Call `push(message, { type, duration })` to get a notification ID. `dismiss(id)`, `clear()`, `pause(id)`, `resume(id)`, `pauseAll()`, `resumeAll()`, `expand()`, and `collapse()` manage the toast deck. A zero duration stays until dismissed. By default, toasts render as a stacked deck (`stacked: true`) showing the newest `visible` (default `3`) cards layered in front, with older cards tucked behind (`data-hidden`). Hovering or focusing the `region` expands the stack into a full list (`data-expanded`) and pauses auto-dismissal timers; leaving collapses the stack and restarts the timers. Pressing Escape inside the region dismisses the front toast. Set `stacked: false` for a flat list. Exceeding `max` removes the oldest item. Use `x-text` for messages.
 
 Keep the `region` live region mounted even when it is empty. With `root` bound, your app can also dispatch:
 
@@ -382,9 +388,11 @@ npm install
 npm run format # Oxfmt
 npm run lint   # Oxlint
 npm test       # builds ESM/CJS/CDN; runs state, Alpine DOM, and tree-shaking tests
-npm run dev   # http://127.0.0.1:4173/examples/ (override with PORT)
-npm run build # distribution files in dist/
+npm run dev   # http://127.0.0.1:4173/docs/ and /examples/ (override with PORT)
+npm run build # distribution files in dist/ and GitHub Pages assets in docs/
 ```
+
+`docs/index.html` provides the interactive documentation site ready to deploy to GitHub Pages (via `.github/workflows/pages.yml`), and `llms.txt` (also copied to `docs/llms.txt` during build) provides a single-file reference of all 38 components for AI coding agents.
 
 The DOM tests run actual Alpine against the complete example page in jsdom. Native dialog methods are stubbed there because jsdom doesn't implement the browser top layer; focus containment should also be checked in a real browser. The library uses standard Alpine expression evaluation and is not specifically tested with Alpine's CSP build.
 

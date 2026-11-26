@@ -78,8 +78,8 @@
         <span class="eyebrow">Ghost / Alpine.js</span>
         <h1>Small pieces.<br />Your interface.</h1>
         <p>
-          Thirty-two composable components. Bring your markup and styles, import only what you need.
-          Every example below is ready to copy from this page’s source.
+          Thirty-eight composable components. Bring your markup and styles, import only what you
+          need. Every example below is ready to copy from this page’s source.
         </p>
         <code>Alpine.plugin([combobox, tabs, modal])</code>
         <label class="ghost-stack" style="margin-top: 1rem">
@@ -411,12 +411,20 @@
         <section class="example">
           <h2>Notifications</h2>
           <div x-data="ghostNotifications()" x-bind="root">
-            <button
-              class="ghost-button"
-              @click="push('Your changes have been saved.', { type: 'success' })"
-            >
-              Show notification
-            </button>
+            <div class="ghost-row">
+              <button
+                class="ghost-button"
+                @click="push('Your changes have been saved.', { type: 'success' })"
+              >
+                Show notification
+              </button>
+              <button
+                class="ghost-button"
+                @click="push('Deployment #' + (items.length + 1) + ' queued.', { type: 'info' })"
+              >
+                Stack toast
+              </button>
+            </div>
             <div class="ghost-notifications" x-bind="region" aria-label="Notifications">
               <template x-for="item in items" :key="item.id">
                 <div class="ghost-notification" x-bind="notification(item.id)">
@@ -696,6 +704,80 @@
                 ></template>
               </div>
               <button class="ghost-button" type="button" @click="clear()">Clear range</button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Checkbox</h2>
+          <div class="ghost-row" x-data="ghostCheckbox({ value: 'indeterminate' })">
+            <button
+              class="ghost-checkbox"
+              x-bind="control"
+              aria-labelledby="checkbox-label"
+              x-text="indeterminate ? '–' : value ? '✓' : ''"
+            ></button>
+            <span id="checkbox-label">Select all notifications</span>
+            <input type="hidden" name="select_all" :value="state" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Popover</h2>
+          <div class="ghost-popover" x-data="ghostPopover()" x-bind="root">
+            <button class="ghost-button" x-ref="trigger" x-bind="trigger">Share settings</button>
+            <div class="ghost-popover-panel ghost-stack" x-ref="panel" x-bind="panel" x-cloak>
+              <h3>Share link</h3>
+              <p>Anyone with this link can view the project.</p>
+              <button class="ghost-button" x-bind="closeButton">Done</button>
+            </div>
+          </div>
+        </section>
+        <section class="example">
+          <h2>Slider</h2>
+          <div
+            class="ghost-stack"
+            x-data="ghostSlider({ value: 40, min: 0, max: 100, step: 5 })"
+            x-bind="root"
+          >
+            <label for="volume-slider">Volume (<span x-text="currentValue + '%'"></span>)</label>
+            <input id="volume-slider" class="ghost-slider" name="volume" x-bind="control" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>PIN input</h2>
+          <div class="ghost-stack" x-data="ghostPinInput({ length: 4, numeric: true })">
+            <span id="pin-label">Verification code</span>
+            <div class="ghost-row" x-bind="root" aria-labelledby="pin-label">
+              <template x-for="slot in slots" :key="slot">
+                <input class="ghost-pin-input" x-bind="input(slot)" />
+              </template>
+            </div>
+            <input name="verification_code" x-bind="hiddenInput" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Rating group</h2>
+          <div class="ghost-stack" x-data="ghostRatingGroup({ value: 3, max: 5 })">
+            <span id="rating-label">Rate this release</span>
+            <div class="ghost-row" x-bind="root" aria-labelledby="rating-label">
+              <template x-for="star in items" :key="star">
+                <button class="ghost-rating-item" x-bind="item(star)">★</button>
+              </template>
+            </div>
+            <input type="hidden" name="rating" :value="value" />
+          </div>
+        </section>
+        <section class="example">
+          <h2>Link preview</h2>
+          <div
+            class="ghost-popover"
+            style="display: inline-block"
+            x-data="ghostLinkPreview({ openDelay: 150, closeDelay: 100 })"
+            x-bind="root"
+          >
+            <a href="https://alpinejs.dev" x-bind="trigger">Alpine.js documentation</a>
+            <div class="ghost-link-preview ghost-stack" x-bind="content" x-cloak>
+              <strong>Alpine.js</strong>
+              <p>A rugged, minimal tool for composing behavior directly in your markup.</p>
             </div>
           </div>
         </section>

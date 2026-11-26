@@ -6,5 +6,13 @@
   "semi": true,
   "singleQuote": true,
   "trailingComma": "all",
-  "ignorePatterns": ["dist", "node_modules", ".demo"]
+  "ignorePatterns": [
+    "dist",
+    "node_modules",
+    ".demo",
+    "docs/app.js*",
+    "docs/app.css*",
+    "docs/llms.txt",
+    "docs/.nojekyll"
+  ]
 }

@@ -30,6 +30,12 @@ import select from './select.js';
 import tabs from './tabs.js';
 import toggle from './toggle.js';
 import tooltip from './tooltip.js';
+import checkbox from './checkbox.js';
+import linkPreview from './link-preview.js';
+import pinInput from './pin-input.js';
+import popover from './popover.js';
+import ratingGroup from './rating-group.js';
+import slider from './slider.js';
 
 export {
   aspectRatio,
@@ -64,6 +70,12 @@ export {
   tabs,
   toggle,
   tooltip,
+  checkbox,
+  linkPreview,
+  pinInput,
+  popover,
+  ratingGroup,
+  slider,
 };
 export { accordionData } from './accordion.js';
 export { buttonData } from './button.js';
@@ -119,6 +131,12 @@ export default function ghost(Alpine) {
   tabs(Alpine);
   toggle(Alpine);
   tooltip(Alpine);
+  checkbox(Alpine);
+  linkPreview(Alpine);
+  pinInput(Alpine);
+  popover(Alpine);
+  ratingGroup(Alpine);
+  slider(Alpine);
 }
 
 export { commandData } from './command.js';
@@ -136,3 +154,10 @@ export { labelData } from './label.js';
 export { meterData } from './meter.js';
 export { progressData } from './progress.js';
 export { separatorData } from './separator.js';
+
+export { checkboxData } from './checkbox.js';
+export { linkPreviewData } from './link-preview.js';
+export { pinInputData } from './pin-input.js';
+export { popoverData } from './popover.js';
+export { ratingGroupData } from './rating-group.js';
+export { sliderData } from './slider.js';

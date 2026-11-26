@@ -17,6 +17,7 @@
     "!dist/demo*",
     "types",
     "examples",
+    "llms.txt",
     "README.md",
     "LICENSE"
   ],
@@ -55,15 +56,15 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@unocss/postcss": "66.10.5",
-    "alpinejs": "^3.14.0",
-    "esbuild": "^0.25.0",
-    "jsdom": "^26.0.0",
-    "oxfmt": "^0.70.0",
-    "oxlint": "^1.85.0",
-    "postcss": "8.5.28",
+    "@unocss/postcss": "66.13.0",
+    "alpinejs": "^3.17.5",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "postcss": "8.5.33",
     "typescript": "^7.0.2",
-    "unocss": "66.10.5"
+    "unocss": "66.13.0"
   },
   "peerDependencies": {
     "alpinejs": "^3.14.0"

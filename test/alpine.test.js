@@ -258,10 +258,24 @@ test('all examples mount in real Alpine and their bindings react to interaction'
   assert.equal(window.document.activeElement, dateTime.querySelector('[x-ref="trigger"]'));
 
   const notices = $('[x-data="ghostNotifications()"]');
-  notices.querySelector('button').click();
+  const noticeButtons = notices.querySelectorAll('button');
+  noticeButtons[0].click();
+  noticeButtons[1].click();
   await wait();
-  assert.equal(notices.querySelectorAll('.ghost-notification').length, 1);
-  notices.querySelector('.ghost-notification button').click();
+  const toasts = notices.querySelectorAll('.ghost-notification');
+  assert.equal(toasts.length, 2);
+  assert.equal(toasts[0].getAttribute('data-stack-index'), '1');
+  assert.equal(toasts[1].getAttribute('data-stack-index'), '0');
+  assert.equal(toasts[1].hasAttribute('data-front'), true);
+  const noticeRegion = notices.querySelector('.ghost-notifications');
+  assert.equal(noticeRegion.hasAttribute('data-stacked'), true);
+  noticeRegion.dispatchEvent(new window.Event('mouseenter'));
+  await wait();
+  assert.equal(noticeRegion.hasAttribute('data-expanded'), true);
+  noticeRegion.dispatchEvent(new window.Event('mouseleave'));
+  await wait();
+  assert.equal(noticeRegion.hasAttribute('data-expanded'), false);
+  for (const btn of notices.querySelectorAll('.ghost-notification button')) btn.click();
   await wait();
   assert.equal(notices.querySelectorAll('.ghost-notification').length, 0);
   const command = $('[x-data^="ghostCommand"]');
@@ -370,5 +384,107 @@ test('all examples mount in real Alpine and their bindings react to interaction'
   avatar.querySelector('img').dispatchEvent(new window.Event('error'));
   await wait();
   assert.equal(avatar.querySelector('[data-avatar-fallback]').style.display, '');
+
+  const checkbox = $('[x-data^="ghostCheckbox"]');
+  const checkboxBtn = checkbox.querySelector('[role="checkbox"]');
+  assert.equal(checkboxBtn.getAttribute('aria-checked'), 'mixed');
+  checkboxBtn.click();
+  await wait();
+  assert.equal(checkboxBtn.getAttribute('aria-checked'), 'true');
+  checkboxBtn.click();
+  await wait();
+  assert.equal(checkboxBtn.getAttribute('aria-checked'), 'false');
+
+  const popover = $('[x-data^="ghostPopover"]');
+  const popoverTrigger = popover.querySelector('[x-ref="trigger"]');
+  popoverTrigger.click();
+  await wait();
+  assert.equal(state(popover).open, true);
+  assert.equal(window.document.activeElement, popover.querySelector('[x-bind="closeButton"]'));
+  popover.querySelector('[x-bind="closeButton"]').click();
+  await wait();
+  assert.equal(state(popover).open, false);
+  assert.equal(window.document.activeElement, popoverTrigger);
+
+  const slider = $('[x-data^="ghostSlider"]');
+  const sliderInput = slider.querySelector('input[type="range"]');
+  assert.equal(sliderInput.getAttribute('aria-valuenow'), '40');
+  key(sliderInput, 'ArrowRight');
+  await wait();
+  assert.equal(sliderInput.getAttribute('aria-valuenow'), '45');
+
+  const pinInput = $('[x-data^="ghostPinInput"]');
+  const pinSlots = pinInput.querySelectorAll('[data-pin-index]');
+  assert.equal(pinSlots.length, 4);
+  pinSlots[0].focus();
+  pinSlots[0].value = '7';
+  pinSlots[0].dispatchEvent(new window.Event('input', { bubbles: true }));
+  await wait();
+  assert.equal(window.document.activeElement, pinSlots[1]);
+  assert.equal(pinInput.querySelector('[name="verification_code"]').value, '7');
+
+  const ratingGroup = $('[x-data^="ghostRatingGroup"]');
+  const stars = ratingGroup.querySelectorAll('[role="radio"]');
+  assert.equal(stars[2].getAttribute('aria-checked'), 'true');
+  stars[4].click();
+  await wait();
+  assert.equal(stars[4].getAttribute('aria-checked'), 'true');
+  assert.equal(ratingGroup.querySelector('[name="rating"]').value, '5');
+
+  const linkPreview = $('[x-data^="ghostLinkPreview"]');
+  state(linkPreview).openDelay = 0;
+  state(linkPreview).closeDelay = 0;
+  linkPreview.querySelector('a').focus();
+  await wait();
+  assert.equal(state(linkPreview).open, true);
+  key(linkPreview.querySelector('a'), 'Escape');
+  await wait();
+  assert.equal(state(linkPreview).open, false);
+
+  assert.deepEqual(errors, []);
+});
+
+test('GitHub Pages documentation site mounts all 38 demos cleanly in Alpine and filters by search', async (t) => {
+  const errors = [];
+  const console = new VirtualConsole();
+  console.on('jsdomError', (error) => errors.push(error));
+  console.on('warn', (...args) => errors.push(args.join(' ')));
+  const html = await readFile('docs/index.html', 'utf8');
+  const dom = new JSDOM(html, {
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+    virtualConsole: console,
+  });
+  t.after(() => dom.window.close());
+  const { window } = dom;
+  window.HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  window.HTMLDialogElement.prototype.close = function (value = '') {
+    this.returnValue = value;
+    this.open = false;
+    this.dispatchEvent(new window.Event('close'));
+  };
+  const bundle = await build({
+    entryPoints: ['examples/main.js'],
+    outfile: '.demo/docs-test.js',
+    plugins: [stylesPlugin()],
+    bundle: true,
+    write: false,
+    format: 'iife',
+  });
+  window.eval(bundle.outputFiles.find((file) => file.path.endsWith('.js')).text);
+  await wait();
+  const all = (selector) => [...window.document.querySelectorAll(selector)];
+  assert.equal(all('[x-cloak]').length, 0);
+  assert.equal(all('#components-catalog article.docs-card').length, 38);
+  const ids = all('[id]').map((el) => el.id);
+  assert.equal(new Set(ids).size, ids.length, 'all IDs on docs page must be unique');
+  const searchInput = window.document.querySelector('input[type="search"]');
+  searchInput.value = 'pin input';
+  searchInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+  await wait();
+  assert.equal(window.document.getElementById('doc-pin-input').style.display, '');
+  assert.equal(window.document.getElementById('doc-accordion').style.display, 'none');
   assert.deepEqual(errors, []);
 });

@@ -1,0 +1,2277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ghost Components — Headless Alpine.js UI Documentation</title>
+    <meta
+      name="description"
+      content="Thirty-eight headless, composable, tree-shakeable Alpine.js UI components with optional UnoCSS theme tokens."
+    />
+    <link rel="stylesheet" href="./app.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ghost-background);
+      }
+      .docs-shell {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+      }
+      @media (max-width: 920px) {
+        .docs-shell {
+          grid-template-columns: 1fr;
+        }
+        .docs-sidebar {
+          position: static !important;
+          max-height: none !important;
+        }
+      }
+      .docs-topbar {
+        border-bottom: 1px solid var(--ghost-border);
+        background: var(--ghost-surface);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      .docs-topbar-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .docs-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--ghost-ink);
+        text-decoration: none;
+      }
+      .docs-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        background: var(--ghost-soft);
+        color: var(--ghost-accent);
+      }
+      .docs-sidebar {
+        position: sticky;
+        top: 4.5rem;
+        max-height: calc(100dvh - 6rem);
+        overflow-y: auto;
+        padding-right: 0.5rem;
+        display: grid;
+        gap: 1.25rem;
+      }
+      .docs-nav-group {
+        display: grid;
+        gap: 0.25rem;
+      }
+      .docs-nav-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ghost-muted);
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+      .docs-nav-link {
+        color: var(--ghost-ink);
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 0.3rem 0.55rem;
+        border-radius: var(--ghost-radius-item);
+      }
+      .docs-nav-link:hover {
+        background: var(--ghost-hover);
+      }
+      .docs-hero {
+        padding: 2rem;
+        border: 1px solid var(--ghost-border);
+        border-radius: var(--ghost-radius-dialog);
+        background: var(--ghost-surface);
+        margin-bottom: 2rem;
+      }
+      .docs-hero h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+        margin: 0.5rem 0 0.75rem;
+      }
+      .docs-section {
+        margin-bottom: 2.5rem;
+      }
+      .docs-section > h2 {
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.75rem;
+      }
+      .docs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .docs-card {
+        padding: 1.35rem;
+        border: 1px solid var(--ghost-border);
+        border-radius: var(--ghost-radius-card);
+        background: var(--ghost-surface);
+        display: grid;
+        gap: 0.9rem;
+      }
+      .docs-card-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .docs-card-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      .docs-meta {
+        font-size: 0.82rem;
+        color: var(--ghost-muted);
+        display: grid;
+        gap: 0.2rem;
+      }
+      .docs-preview {
+        padding: 1rem;
+        border: 1px dashed var(--ghost-border);
+        border-radius: var(--ghost-radius-panel);
+        background: var(--ghost-background);
+      }
+      pre {
+        margin: 0;
+        padding: 0.9rem 1rem;
+        border-radius: var(--ghost-radius-panel);
+        background: var(--ghost-background);
+        border: 1px solid var(--ghost-border);
+        overflow-x: auto;
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.85em;
+        background: var(--ghost-soft);
+        padding: 0.1rem 0.35rem;
+        border-radius: 0.25rem;
+      }
+      pre code {
+        background: transparent;
+        padding: 0;
+      }
+      .docs-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--ghost-border);
+        border-radius: var(--ghost-radius-card);
+        background: var(--ghost-surface);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--ghost-border);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 700;
+        background: var(--ghost-background);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      p {
+        color: var(--ghost-muted);
+        margin: 0;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      legend {
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+    </style>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body
+    class="ghost"
+    x-data="{
+      theme: 'auto',
+      query: '',
+      category: 'all',
+      matches(name, cat, keywords = '') {
+        if (this.category !== 'all' && this.category !== cat) return false;
+        const q = this.query.trim().toLowerCase();
+        if (!q) return true;
+        return (name + ' ' + cat + ' ' + keywords).toLowerCase().includes(q);
+      },
+      copySnippet(cardId, label) {
+        const preview = document.querySelector('#' + cardId + ' [data-demo-markup]');
+        if (!preview) return;
+        const html = preview.innerHTML.trim();
+        navigator.clipboard?.writeText(html);
+        window.dispatchEvent(
+          new CustomEvent('ghost:notify', {
+            detail: { message: 'Copied ' + label + ' markup to clipboard.', type: 'success' },
+          }),
+        );
+      }
+    }"
+    :data-ghost-theme="theme"
+    data-ghost-theme="auto"
+  >
+    <header class="docs-topbar">
+      <div class="docs-topbar-inner">
+        <a class="docs-brand" href="#top">
+          <span>Ghost Components</span>
+          <span class="docs-badge">38 components</span>
+        </a>
+        <div class="ghost-row">
+          <a class="ghost-button" href="./llms.txt" style="text-decoration: none">llms.txt</a>
+          <a class="ghost-button" href="#components-catalog" style="text-decoration: none"
+            >Components</a
+          >
+          <label class="ghost-row">
+            <span>Theme</span>
+            <select
+              class="ghost-field"
+              style="width: auto; padding-block: 0.45rem"
+              x-model="theme"
+              aria-label="Theme"
+            >
+              <option value="auto">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell" id="top">
+      <aside class="docs-sidebar" aria-label="Documentation sections">
+        <div class="docs-nav-group">
+          <span class="docs-nav-title">Guides</span>
+          <a class="docs-nav-link" href="#quick-start">Quick Start</a>
+          <a class="docs-nav-link" href="#tree-shaking">Imports &amp; Tree-Shaking</a>
+          <a class="docs-nav-link" href="#themes-guide">Themes &amp; CSS Tokens</a>
+          <a class="docs-nav-link" href="#accessibility-guide">Accessibility &amp; ARIA</a>
+          <a class="docs-nav-link" href="#ai-agents">AI Agents (llms.txt)</a>
+          <a class="docs-nav-link" href="#events-reference">Events Reference</a>
+        </div>
+        <div class="docs-nav-group">
+          <span class="docs-nav-title">Categories</span>
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'all'"
+            >All Components (38)</a
+          >
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'forms'"
+            >Forms &amp; Controls (12)</a
+          >
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'dates'"
+            >Date &amp; Time (3)</a
+          >
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'navigation'"
+            >Menus &amp; Navigation (8)</a
+          >
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'overlays'"
+            >Overlays &amp; Feedback (6)</a
+          >
+          <a class="docs-nav-link" href="#components-catalog" @click="category = 'display'"
+            >Layout &amp; Display (9)</a
+          >
+        </div>
+      </aside>
+
+      <main>
+        <section class="docs-hero">
+          <span class="docs-badge">Headless Alpine.js 3 UI</span>
+          <h1>Small pieces. Your interface.</h1>
+          <p style="font-size: 1.05rem; max-width: 68ch; margin-bottom: 1.25rem">
+            Thirty-eight composable, accessible Alpine.js components. Bring your own HTML and CSS or
+            import the optional UnoCSS theme-token stylesheet. Import individual components so your
+            bundler drops everything you don’t use.
+          </p>
+          <div class="ghost-row">
+            <code>Alpine.plugin([combobox, datePicker, notifications, popover])</code>
+            <a class="ghost-button" href="./llms.txt" style="text-decoration: none"
+              >Read llms.txt for AI Agents →</a
+            >
+          </div>
+        </section>
+
+        <section class="docs-section" id="quick-start">
+          <h2>Quick Start</h2>
+          <div class="docs-grid">
+            <div class="docs-card">
+              <h3>1. Install &amp; Register</h3>
+              <p>
+                Import only the plugins your page needs and register them before
+                <code>Alpine.start()</code>.
+              </p>
+              <pre><code>import Alpine from 'alpinejs';
+import { accordion, combobox, notifications, popover } from 'ghost-components';
+import 'ghost-components/styles.css';
+
+Alpine.plugin([accordion, combobox, notifications, popover]);
+Alpine.start();</code></pre>
+            </div>
+            <div class="docs-card">
+              <h3>2. Bind Your Markup</h3>
+              <p>
+                Each component exposes an <code>x-data</code> provider and <code>x-bind</code>
+                objects that wire up ARIA roles, IDs, and keyboard navigation.
+              </p>
+              <pre><code>&lt;div class="ghost" x-data="ghostAccordion({ value: ['shipping'] })"&gt;
+  &lt;h3&gt;
+    &lt;button class="ghost-accordion-trigger" x-bind="trigger('shipping')"&gt;
+      Shipping
+    &lt;/button&gt;
+  &lt;/h3&gt;
+  &lt;div class="ghost-accordion-panel" x-bind="panel('shipping')" x-cloak&gt;
+    Ships in two business days.
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-section" id="tree-shaking">
+          <h2>Imports, Subpaths &amp; CDN</h2>
+          <div class="docs-grid">
+            <div class="docs-card">
+              <h3>Subpath Imports &amp; Custom Names</h3>
+              <p>
+                Every component has a dedicated subpath exporting its plugin as default and its data
+                factory as <code>*Data</code>.
+              </p>
+              <pre><code>import combobox, { comboboxData } from 'ghost-components/combobox';
+import pinInput from 'ghost-components/pin-input';
+
+Alpine.plugin([combobox, pinInput]);
+Alpine.data('customPicker', comboboxData);</code></pre>
+            </div>
+            <div class="docs-card">
+              <h3>Script Tag / CDN Bundle</h3>
+              <p>
+                Load the prebuilt IIFE bundle with <code>defer</code> before Alpine to register all
+                38 components automatically on <code>alpine:init</code>.
+              </p>
+              <pre><code>&lt;link rel="stylesheet" href="/vendor/ghost-components/styles.css" /&gt;
+&lt;script defer src="/vendor/ghost-components/cdn.min.js"&gt;&lt;/script&gt;
+&lt;script defer src="/vendor/alpinejs/cdn.min.js"&gt;&lt;/script&gt;</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-section" id="themes-guide">
+          <h2>Themes &amp; Runtime CSS Tokens</h2>
+          <p style="margin-bottom: 1rem">
+            Set <code>data-ghost-theme="light"</code>, <code>"dark"</code>, or
+            <code>"auto"</code> on any <code>.ghost</code> container. Override low-specificity
+            <code>--ghost-*</code> custom properties per region without rebuilding CSS.
+          </p>
+          <div class="docs-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Token Prefix (<code>--ghost-*</code>)</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>accent</code>, <code>on-accent</code></td>
+                  <td>Selected controls, active indicators, checked switches/checkboxes</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>background</code>, <code>surface</code>, <code>ink</code>,
+                    <code>muted</code>
+                  </td>
+                  <td>Page canvas, card/popup surfaces, primary and secondary text</td>
+                </tr>
+                <tr>
+                  <td><code>border</code>, <code>hover</code>, <code>soft</code></td>
+                  <td>Outlines, hover states, highlighted options, and calendar ranges</td>
+                </tr>
+                <tr>
+                  <td><code>danger</code>, <code>focus</code></td>
+                  <td>Validation errors, destructive toasts, and `:focus-visible` rings</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>radius</code>, <code>radius-panel</code>, <code>radius-card</code>,
+                    <code>radius-dialog</code>, <code>radius-item</code>
+                  </td>
+                  <td>Corner radii for controls, popovers, cards, dialogs, and menu items</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="docs-section" id="accessibility-guide">
+          <h2>Accessibility &amp; ARIA Contract</h2>
+          <div class="docs-grid">
+            <div class="docs-card">
+              <h3>Built-in Relationships &amp; Focus</h3>
+              <p>
+                Components generate unique IDs linking triggers to panels, tabs to tabpanels,
+                comboboxes to active options, and inputs to live error announcements. Roving
+                <code>tabindex</code> manages single tab stops for toolbars, button groups, rating
+                groups, and tabs.
+              </p>
+            </div>
+            <div class="docs-card">
+              <h3>Your Markup Supplies the Names</h3>
+              <p>
+                Use native <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code>,
+                <code>&lt;select&gt;</code>, <code>&lt;label&gt;</code>, and
+                <code>&lt;dialog&gt;</code> elements. Label dialogs with
+                <code>aria-labelledby</code> and name tablists, toolbars, meters, progress bars, and
+                navigation regions with <code>aria-label</code> or <code>aria-labelledby</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="docs-section" id="ai-agents">
+          <h2>AI Coding Agents (<code>llms.txt</code>)</h2>
+          <div class="docs-card">
+            <div class="docs-card-header">
+              <h3>Machine-Readable Agent Documentation</h3>
+              <a class="ghost-button" href="./llms.txt" style="text-decoration: none"
+                >Open llms.txt</a
+              >
+            </div>
+            <p>
+              Point coding agents (Claude Code, OpenCode, Cursor, Copilot) to
+              <a href="./llms.txt"><code>./llms.txt</code></a> for a single-file specification of
+              all 38 component providers, options, required <code>x-ref</code> targets, bindings,
+              events, and minimal HTML templates.
+            </p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="components-catalog">
+          <h2>Interactive Component Reference (38)</h2>
+          <div class="ghost-row" style="margin-bottom: 1.25rem; justify-content: space-between">
+            <input
+              class="ghost-field"
+              style="max-width: 22rem"
+              type="search"
+              x-model="query"
+              placeholder="Filter 38 components by name or keyword…"
+              aria-label="Filter components"
+            />
+            <div class="ghost-row" role="group" aria-label="Filter by category">
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'all'"
+                @click="category = 'all'"
+              >
+                All
+              </button>
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'forms'"
+                @click="category = 'forms'"
+              >
+                Forms
+              </button>
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'dates'"
+                @click="category = 'dates'"
+              >
+                Dates
+              </button>
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'navigation'"
+                @click="category = 'navigation'"
+              >
+                Navigation
+              </button>
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'overlays'"
+                @click="category = 'overlays'"
+              >
+                Overlays
+              </button>
+              <button
+                class="ghost-button"
+                type="button"
+                :aria-pressed="category === 'display'"
+                @click="category = 'display'"
+              >
+                Display
+              </button>
+            </div>
+          </div>
+
+          <div class="docs-grid">
+            <!-- 1. Accordion -->
+            <article
+              class="docs-card"
+              id="doc-accordion"
+              x-show="matches('Accordion', 'display', 'collapse disclosure panel')"
+            >
+              <div class="docs-card-header">
+                <h3>Accordion</h3>
+                <span class="docs-badge">ghost-components/accordion</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostAccordion({ value: [], multiple: false })</code></span>
+                <span>Bindings: <code>trigger(key, disabled?)</code>, <code>panel(key)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostAccordion({ value: ['install'] })">
+                  <h4>
+                    <button class="ghost-accordion-trigger" x-bind="trigger('install')">
+                      How do I install it?
+                    </button>
+                  </h4>
+                  <div class="ghost-accordion-panel" x-bind="panel('install')" x-cloak>
+                    Import a component plugin and register it before <code>Alpine.start()</code>.
+                  </div>
+                  <h4>
+                    <button class="ghost-accordion-trigger" x-bind="trigger('styles')">
+                      Can I use custom styles?
+                    </button>
+                  </h4>
+                  <div class="ghost-accordion-panel" x-bind="panel('styles')" x-cloak>
+                    Yes. Every component is headless; the UnoCSS stylesheet is optional.
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-accordion', 'Accordion')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 2. Aspect Ratio -->
+            <article
+              class="docs-card"
+              id="doc-aspect-ratio"
+              x-show="matches('Aspect Ratio', 'display', 'media video image ratio')"
+            >
+              <div class="docs-card-header">
+                <h3>Aspect Ratio</h3>
+                <span class="docs-badge">ghost-components/aspect-ratio</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostAspectRatio({ ratio: 16 / 9 })</code></span>
+                <span>Bindings: <code>root</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-aspect-ratio ghost-card"
+                  x-data="ghostAspectRatio({ ratio: 16 / 9 })"
+                  x-bind="root"
+                >
+                  <span>16:9 responsive media container</span>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-aspect-ratio', 'Aspect Ratio')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 3. Avatar -->
+            <article
+              class="docs-card"
+              id="doc-avatar"
+              x-show="matches('Avatar', 'display', 'image user profile fallback initials')"
+            >
+              <div class="docs-card-header">
+                <h3>Avatar</h3>
+                <span class="docs-badge">ghost-components/avatar</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostAvatar({ src: '', alt: '' })</code></span>
+                <span>Bindings: <code>root</code>, <code>image</code>, <code>fallback</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-avatar"
+                  x-data="ghostAvatar({ alt: 'Alex Morgan' })"
+                  x-bind="root"
+                >
+                  <img x-ref="image" x-bind="image" />
+                  <span data-avatar-fallback x-bind="fallback">AM</span>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-avatar', 'Avatar')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 4. Button -->
+            <article
+              class="docs-card"
+              id="doc-button"
+              x-show="matches('Button', 'forms', 'toggle pressed async loading')"
+            >
+              <div class="docs-card-header">
+                <h3>Button</h3>
+                <span class="docs-badge">ghost-components/button</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostButton({ disabled: false, loading: false, pressed: null })</code></span
+                >
+                <span>Bindings: <code>control</code>, method <code>run(fn)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostButton({ pressed: false })">
+                  <button class="ghost-button" x-bind="control">
+                    <span x-text="pressed ? 'Saved to favorites' : 'Save to favorites'"></span>
+                  </button>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-button', 'Button')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 5. Button Group -->
+            <article
+              class="docs-card"
+              id="doc-button-group"
+              x-show="matches('Button Group', 'forms', 'toggle group segmented roving')"
+            >
+              <div class="docs-card-header">
+                <h3>Button Group</h3>
+                <span class="docs-badge">ghost-components/button-group</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider: <code>ghostButtonGroup({ value: null, multiple: false })</code></span
+                >
+                <span>Bindings: <code>group</code>, <code>item(key, disabled?)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-row"
+                  x-data="ghostButtonGroup({ value: 'week' })"
+                  x-bind="group"
+                  aria-label="View period"
+                >
+                  <button x-bind="item('day')">Day</button>
+                  <button x-bind="item('week')">Week</button>
+                  <button x-bind="item('month')">Month</button>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-button-group', 'Button Group')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 6. Card -->
+            <article
+              class="docs-card"
+              id="doc-card"
+              x-show="matches('Card', 'display', 'selectable surface container')"
+            >
+              <div class="docs-card-header">
+                <h3>Card</h3>
+                <span class="docs-badge">ghost-components/card</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostCard({ selected: false, disabled: false })</code></span>
+                <span>Bindings: <code>panel</code>, <code>control</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <article class="ghost-card" x-data="ghostCard()" x-bind="panel">
+                  <h4>Starter Plan</h4>
+                  <p style="margin-block: 0.4rem">Composable primitives for your next release.</p>
+                  <button
+                    class="ghost-button"
+                    x-bind="control"
+                    x-text="selected ? 'Selected' : 'Choose plan'"
+                  ></button>
+                </article>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-card', 'Card')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 7. Carousel -->
+            <article
+              class="docs-card"
+              id="doc-carousel"
+              x-show="matches('Carousel', 'display', 'slider slides autoplay gallery')"
+            >
+              <div class="docs-card-header">
+                <h3>Carousel</h3>
+                <span class="docs-badge">ghost-components/carousel</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostCarousel({ count: 3, value: 0, loop: true, interval: 0 })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>track</code>, <code>slide(i)</code>,
+                  <code>previousButton</code>, <code>nextButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-stack"
+                  x-data="ghostCarousel({ count: 3 })"
+                  x-bind="root"
+                  aria-label="Highlights"
+                >
+                  <div x-bind="track">
+                    <div class="ghost-slide" x-bind="slide(0)">01 — Bring your styles</div>
+                    <div class="ghost-slide" x-bind="slide(1)" x-cloak>02 — Keep your markup</div>
+                    <div class="ghost-slide" x-bind="slide(2)" x-cloak>
+                      03 — Ship less JavaScript
+                    </div>
+                  </div>
+                  <div class="ghost-row">
+                    <button
+                      class="ghost-button"
+                      x-bind="previousButton"
+                      aria-label="Previous slide"
+                    >
+                      ←
+                    </button>
+                    <span x-text="`${value + 1} / ${count}`"></span>
+                    <button class="ghost-button" x-bind="nextButton" aria-label="Next slide">
+                      →
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-carousel', 'Carousel')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 8. Checkbox -->
+            <article
+              class="docs-card"
+              id="doc-checkbox"
+              x-show="matches('Checkbox', 'forms', 'indeterminate mixed check boolean')"
+            >
+              <div class="docs-card-header">
+                <h3>Checkbox</h3>
+                <span class="docs-badge">ghost-components/checkbox</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostCheckbox({ value: false, indeterminate: false })</code></span
+                >
+                <span>Bindings: <code>control</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-row" x-data="ghostCheckbox({ value: 'indeterminate' })">
+                  <button
+                    class="ghost-checkbox"
+                    x-bind="control"
+                    aria-labelledby="doc-cb-label"
+                    x-text="indeterminate ? '–' : value ? '✓' : ''"
+                  ></button>
+                  <span id="doc-cb-label">Select all notifications</span>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-checkbox', 'Checkbox')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 9. Collapsible -->
+            <article
+              class="docs-card"
+              id="doc-collapsible"
+              x-show="matches('Collapsible', 'display', 'disclosure expand collapse')"
+            >
+              <div class="docs-card-header">
+                <h3>Collapsible</h3>
+                <span class="docs-badge">ghost-components/collapsible</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider: <code>ghostCollapsible({ open: false, disabled: false })</code></span
+                >
+                <span>Bindings: <code>root</code>, <code>trigger</code>, <code>panel</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostCollapsible()" x-bind="root">
+                  <button class="ghost-button" x-bind="trigger">Toggle deployment logs</button>
+                  <div x-bind="panel" x-cloak>Build succeeded in 12ms with zero warnings.</div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-collapsible', 'Collapsible')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 10. Combobox -->
+            <article
+              class="docs-card"
+              id="doc-combobox"
+              x-show="matches('Combobox', 'forms', 'autocomplete search filter select listbox')"
+            >
+              <div class="docs-card-header">
+                <h3>Combobox</h3>
+                <span class="docs-badge">ghost-components/combobox</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostCombobox({ items: [], value: null, disabled: false })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>control</code>, <code>listbox</code>,
+                  <code>option(item, i)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostCombobox({ items: ['Alpine.js', 'Vue', 'React', 'Svelte'] })"
+                  x-bind="root"
+                >
+                  <label for="doc-framework">Framework</label>
+                  <input
+                    id="doc-framework"
+                    class="ghost-field"
+                    x-bind="control"
+                    placeholder="Search frameworks"
+                  />
+                  <ul
+                    class="ghost-options"
+                    x-ref="listbox"
+                    x-bind="listbox"
+                    aria-label="Frameworks"
+                    x-cloak
+                  >
+                    <template x-for="(item, index) in filteredItems" :key="item.value">
+                      <li x-bind="option(item, index)" x-text="item.label"></li>
+                    </template>
+                    <li role="presentation" x-show="!filteredItems.length">No results</li>
+                  </ul>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-combobox', 'Combobox')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 11. Command -->
+            <article
+              class="docs-card"
+              id="doc-command"
+              x-show="matches('Command', 'navigation', 'palette search actions filter')"
+            >
+              <div class="docs-card-header">
+                <h3>Command</h3>
+                <span class="docs-badge">ghost-components/command</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostCommand({ items: [], value: null })</code></span>
+                <span
+                  >Bindings: <code>root</code>, <code>control</code>, <code>listbox</code>,
+                  <code>option(item, i)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-command"
+                  x-data="ghostCommand({ items: ['New project', 'Open settings', 'Run tests'] })"
+                >
+                  <div x-bind="root">
+                    <input
+                      class="ghost-field"
+                      x-bind="control"
+                      placeholder="Type a command…"
+                      aria-label="Search commands"
+                    />
+                    <div x-ref="listbox" x-bind="listbox" aria-label="Commands">
+                      <template x-for="(entry, index) in filteredItems" :key="entry.value">
+                        <div x-bind="option(entry, index)" x-text="entry.label"></div>
+                      </template>
+                    </div>
+                  </div>
+                  <small>Last command: <span x-text="value || 'None'"></span></small>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-command', 'Command')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 12. Context Menu -->
+            <article
+              class="docs-card"
+              id="doc-context-menu"
+              x-show="matches('Context Menu', 'navigation', 'right click menu popup actions')"
+            >
+              <div class="docs-card-header">
+                <h3>Context Menu</h3>
+                <span class="docs-badge">ghost-components/context-menu</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostContextMenu({ items: [], disabled: false })</code></span>
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>menu</code>,
+                  <code>item(item, i)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  x-data="ghostContextMenu({ items: ['Copy', 'Duplicate', 'Rename'] })"
+                  x-bind="root"
+                >
+                  <div class="ghost-card" x-ref="trigger" x-bind="trigger">
+                    Right-click here, or focus and press Shift + F10.
+                  </div>
+                  <div
+                    class="ghost-menu"
+                    x-ref="menu"
+                    x-bind="menu"
+                    aria-label="Context actions"
+                    x-cloak
+                  >
+                    <template x-for="(entry, index) in items" :key="entry.value">
+                      <button x-bind="item(entry, index)" x-text="entry.label"></button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-context-menu', 'Context Menu')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 13. Date Picker -->
+            <article
+              class="docs-card"
+              id="doc-date-picker"
+              x-show="matches('Date Picker', 'dates', 'calendar date input month')"
+            >
+              <div class="docs-card-header">
+                <h3>Date Picker</h3>
+                <span class="docs-badge">ghost-components/date-picker</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code
+                    >ghostDatePicker({ value: '', min: '', max: '', weekStartsOn: 1 })</code
+                  ></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>calendar</code>,
+                  <code>day(date)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostDatePicker({ weekStartsOn: 1 })"
+                  x-bind="root"
+                >
+                  <button
+                    class="ghost-button"
+                    x-ref="trigger"
+                    x-bind="trigger"
+                    aria-label="Choose appointment date"
+                    x-text="value || 'Choose a date'"
+                  ></button>
+                  <div
+                    class="ghost-calendar ghost-stack"
+                    x-ref="calendar"
+                    x-bind="calendar"
+                    aria-label="Choose appointment date"
+                    x-cloak
+                  >
+                    <div class="ghost-row" style="justify-content: space-between">
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(-1)"
+                        aria-label="Previous month"
+                      >
+                        ←
+                      </button>
+                      <strong aria-live="polite" x-text="monthLabel"></strong>
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(1)"
+                        aria-label="Next month"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <div class="ghost-calendar-grid">
+                      <template x-for="(label, index) in weekdays" :key="index">
+                        <small aria-hidden="true" x-text="label"></small>
+                      </template>
+                      <template x-for="date in days" :key="date.value">
+                        <button x-bind="day(date)" x-text="date.day"></button>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-date-picker', 'Date Picker')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 14. Date Range -->
+            <article
+              class="docs-card"
+              id="doc-date-range"
+              x-show="matches('Date Range', 'dates', 'calendar start end range booking')"
+            >
+              <div class="docs-card-header">
+                <h3>Date Range</h3>
+                <span class="docs-badge">ghost-components/date-range</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code
+                    >ghostDateRange({ value: { start: '', end: '' }, weekStartsOn: 1 })</code
+                  ></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>calendar</code>,
+                  <code>day(date)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostDateRange({ weekStartsOn: 1 })"
+                  x-bind="root"
+                >
+                  <button
+                    class="ghost-button"
+                    x-ref="trigger"
+                    x-bind="trigger"
+                    aria-label="Choose travel dates"
+                    x-text="value.start ? value.start + ' – ' + (value.end || 'End date') : 'Choose date range'"
+                  ></button>
+                  <div
+                    class="ghost-calendar ghost-stack"
+                    x-ref="calendar"
+                    x-bind="calendar"
+                    aria-label="Choose travel dates"
+                    x-cloak
+                  >
+                    <div class="ghost-row" style="justify-content: space-between">
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(-1)"
+                        aria-label="Previous month"
+                      >
+                        ←
+                      </button>
+                      <strong aria-live="polite" x-text="monthLabel"></strong>
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(1)"
+                        aria-label="Next month"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <div class="ghost-calendar-grid">
+                      <template x-for="(label, index) in weekdays" :key="index">
+                        <small aria-hidden="true" x-text="label"></small>
+                      </template>
+                      <template x-for="date in days" :key="date.value">
+                        <button x-bind="day(date)" x-text="date.day"></button>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-date-range', 'Date Range')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 15. Date Time -->
+            <article
+              class="docs-card"
+              id="doc-date-time"
+              x-show="matches('Date Time', 'dates', 'calendar time appointment clock')"
+            >
+              <div class="docs-card-header">
+                <h3>Date &amp; Time</h3>
+                <span class="docs-badge">ghost-components/date-time</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostDateTime({ value: '', weekStartsOn: 1 })</code></span>
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>calendar</code>,
+                  <code>day(date)</code>, <code>timeControl</code>, <code>confirmButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostDateTime({ weekStartsOn: 1 })"
+                  x-bind="root"
+                >
+                  <button
+                    class="ghost-button"
+                    x-ref="trigger"
+                    x-bind="trigger"
+                    aria-label="Choose date and time"
+                    x-text="value.replace('T', ' ') || 'Choose date & time'"
+                  ></button>
+                  <div
+                    class="ghost-calendar ghost-stack"
+                    x-ref="calendar"
+                    x-bind="calendar"
+                    aria-label="Choose date and time"
+                    x-cloak
+                  >
+                    <div class="ghost-row" style="justify-content: space-between">
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(-1)"
+                        aria-label="Previous month"
+                      >
+                        ←
+                      </button>
+                      <strong aria-live="polite" x-text="monthLabel"></strong>
+                      <button
+                        class="ghost-button"
+                        type="button"
+                        @click="moveMonth(1)"
+                        aria-label="Next month"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <div class="ghost-calendar-grid">
+                      <template x-for="(label, index) in weekdays" :key="index">
+                        <small aria-hidden="true" x-text="label"></small>
+                      </template>
+                      <template x-for="date in days" :key="date.value">
+                        <button x-bind="day(date)" x-text="date.day"></button>
+                      </template>
+                    </div>
+                    <label class="ghost-stack">
+                      <span>Time</span>
+                      <input class="ghost-field" x-ref="time" x-bind="timeControl" />
+                    </label>
+                    <div class="ghost-row">
+                      <button class="ghost-button" x-bind="confirmButton">Apply</button>
+                      <button class="ghost-button" type="button" @click="close()">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-date-time', 'Date Time')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 16. Dialog -->
+            <article
+              class="docs-card"
+              id="doc-dialog"
+              x-show="matches('Dialog', 'overlays', 'alert dialog confirm prompt modal')"
+            >
+              <div class="docs-card-header">
+                <h3>Dialog</h3>
+                <span class="docs-badge">ghost-components/dialog</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostDialog({ open: false, dismissible: false })</code></span>
+                <span
+                  >Bindings: <code>trigger</code>, <code>panel</code>,
+                  <code>closeButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostDialog({ dismissible: false })">
+                  <button class="ghost-button" x-bind="trigger">Archive project</button>
+                  <dialog
+                    class="ghost-dialog"
+                    x-ref="dialog"
+                    x-bind="panel"
+                    aria-labelledby="doc-dialog-title"
+                  >
+                    <h4 id="doc-dialog-title">Archive this project?</h4>
+                    <p style="margin-block: 0.6rem">You can restore it later from your archive.</p>
+                    <div class="ghost-row">
+                      <button class="ghost-button" x-bind="closeButton" autofocus>Cancel</button>
+                      <button class="ghost-button" type="button" @click="close('confirmed')">
+                        Confirm
+                      </button>
+                    </div>
+                  </dialog>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-dialog', 'Dialog')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 17. Dropdown Menu -->
+            <article
+              class="docs-card"
+              id="doc-dropdown-menu"
+              x-show="matches('Dropdown Menu', 'navigation', 'menu actions popup keyboard')"
+            >
+              <div class="docs-card-header">
+                <h3>Dropdown Menu</h3>
+                <span class="docs-badge">ghost-components/dropdown-menu</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider: <code>ghostDropdownMenu({ items: [], disabled: false })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>menu</code>,
+                  <code>item(item, i)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostDropdownMenu({ items: ['Edit', 'Duplicate', { value: 'delete', label: 'Delete', disabled: true }] })"
+                  x-bind="root"
+                >
+                  <button class="ghost-button" x-ref="trigger" x-bind="trigger">Actions</button>
+                  <div class="ghost-menu" x-ref="menu" x-bind="menu" aria-label="Actions" x-cloak>
+                    <template x-for="(entry, index) in items" :key="entry.value">
+                      <button x-bind="item(entry, index)" x-text="entry.label"></button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-dropdown-menu', 'Dropdown Menu')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 18. Input -->
+            <article
+              class="docs-card"
+              id="doc-input"
+              x-show="matches('Input', 'forms', 'text field validation error email')"
+            >
+              <div class="docs-card-header">
+                <h3>Input</h3>
+                <span class="docs-badge">ghost-components/input</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostInput({ value: '', required: false, validate: null })</code></span
+                >
+                <span>Bindings: <code>control</code>, <code>errorMessage</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostInput({ required: true })">
+                  <label for="doc-email">Email address</label>
+                  <input
+                    id="doc-email"
+                    class="ghost-field"
+                    type="email"
+                    x-bind="control"
+                    placeholder="you@example.com"
+                  />
+                  <span x-ref="error" class="ghost-error" x-bind="errorMessage" x-cloak></span>
+                </div>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-input', 'Input')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 19. Label -->
+            <article
+              class="docs-card"
+              id="doc-label"
+              x-show="matches('Label', 'forms', 'form field id association')"
+            >
+              <div class="docs-card-header">
+                <h3>Label</h3>
+                <span class="docs-badge">ghost-components/label</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostLabel({ for: null })</code></span>
+                <span>Bindings: <code>label</code>, <code>control</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostLabel()">
+                  <label class="ghost-label" x-bind="label">Display name</label>
+                  <input class="ghost-field" x-bind="control" placeholder="Alex Morgan" />
+                </div>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-label', 'Label')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 20. Link Preview -->
+            <article
+              class="docs-card"
+              id="doc-link-preview"
+              x-show="matches('Link Preview', 'overlays', 'hover card preview anchor link')"
+            >
+              <div class="docs-card-header">
+                <h3>Link Preview</h3>
+                <span class="docs-badge">ghost-components/link-preview</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostLinkPreview({ openDelay: 300, closeDelay: 150 })</code></span
+                >
+                <span>Bindings: <code>root</code>, <code>trigger</code>, <code>content</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  style="display: inline-block"
+                  x-data="ghostLinkPreview({ openDelay: 120, closeDelay: 100 })"
+                  x-bind="root"
+                >
+                  <a href="https://alpinejs.dev" x-bind="trigger">Alpine.js documentation</a>
+                  <div class="ghost-link-preview ghost-stack" x-bind="content" x-cloak>
+                    <strong>Alpine.js</strong>
+                    <p>Minimal reactive behavior directly in your markup.</p>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-link-preview', 'Link Preview')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 21. Menubar -->
+            <article
+              class="docs-card"
+              id="doc-menubar"
+              x-show="matches('Menubar', 'navigation', 'application menu bar file edit')"
+            >
+              <div class="docs-card-header">
+                <h3>Menubar</h3>
+                <span class="docs-badge">ghost-components/menubar</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostMenubar({ menus: [], disabled: false })</code></span>
+                <span
+                  >Bindings: <code>root</code>, <code>bar</code>, <code>menuTrigger(i)</code>,
+                  <code>menu</code>, <code>item(item, i)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-popover"
+                  x-data="ghostMenubar({ menus: [{ value: 'file', label: 'File', items: ['New', 'Open', 'Save'] }, { value: 'edit', label: 'Edit', items: ['Undo', 'Redo'] }] })"
+                  x-bind="root"
+                >
+                  <div class="ghost-row" x-ref="bar" x-bind="bar" aria-label="Editor menus">
+                    <template x-for="(entry, index) in menus" :key="entry.value">
+                      <button
+                        class="ghost-button"
+                        x-bind="menuTrigger(index)"
+                        x-text="entry.label"
+                      ></button>
+                    </template>
+                  </div>
+                  <div class="ghost-menu" x-ref="menu" x-bind="menu" x-cloak>
+                    <template x-for="(entry, index) in items" :key="entry.value">
+                      <button x-bind="item(entry, index)" x-text="entry.label"></button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-menubar', 'Menubar')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 22. Meter -->
+            <article
+              class="docs-card"
+              id="doc-meter"
+              x-show="matches('Meter', 'display', 'gauge measurement storage capacity')"
+            >
+              <div class="docs-card-header">
+                <h3>Meter</h3>
+                <span class="docs-badge">ghost-components/meter</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostMeter({ value: 0, min: 0, max: 100, valueText: null })</code></span
+                >
+                <span>Bindings: <code>root</code>, <code>indicator</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-stack"
+                  x-data="ghostMeter({ value: 65, valueText: '65 GB of 100 GB used' })"
+                >
+                  <span>Storage usage</span>
+                  <div class="ghost-meter" x-bind="root" aria-label="Storage usage">
+                    <div class="ghost-meter-fill" x-bind="indicator"></div>
+                  </div>
+                  <small x-text="valueText"></small>
+                </div>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-meter', 'Meter')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 23. Modal -->
+            <article
+              class="docs-card"
+              id="doc-modal"
+              x-show="matches('Modal', 'overlays', 'dialog overlay popup top layer')"
+            >
+              <div class="docs-card-header">
+                <h3>Modal</h3>
+                <span class="docs-badge">ghost-components/modal</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostModal({ open: false, dismissible: true })</code></span>
+                <span
+                  >Bindings: <code>trigger</code>, <code>panel</code>,
+                  <code>closeButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostModal()">
+                  <button class="ghost-button" x-bind="trigger">Open modal</button>
+                  <dialog
+                    class="ghost-dialog"
+                    x-ref="dialog"
+                    x-bind="panel"
+                    aria-labelledby="doc-modal-title"
+                  >
+                    <h4 id="doc-modal-title">Make yourself at home</h4>
+                    <p style="margin-block: 0.6rem">
+                      Press Escape or click the backdrop to dismiss.
+                    </p>
+                    <button class="ghost-button" x-bind="closeButton" autofocus>Got it</button>
+                  </dialog>
+                </div>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-modal', 'Modal')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 24. Navigation Menu -->
+            <article
+              class="docs-card"
+              id="doc-navigation-menu"
+              x-show="matches('Navigation Menu', 'navigation', 'site nav header links disclosure')"
+            >
+              <div class="docs-card-header">
+                <h3>Navigation Menu</h3>
+                <span class="docs-badge">ghost-components/navigation-menu</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostNavigationMenu({ value: null, disabled: false })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>trigger(key)</code>, <code>panel(key)</code>,
+                  <code>link</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <nav
+                  class="ghost-row"
+                  x-data="ghostNavigationMenu()"
+                  x-bind="root"
+                  aria-label="Site navigation"
+                >
+                  <div class="ghost-popover">
+                    <button class="ghost-button" x-bind="trigger('products')">Products</button>
+                    <div class="ghost-menu" x-bind="panel('products')" x-cloak>
+                      <a href="#components-catalog" x-bind="link">Components</a>
+                      <a href="#themes-guide" x-bind="link">Themes</a>
+                    </div>
+                  </div>
+                  <div class="ghost-popover">
+                    <button class="ghost-button" x-bind="trigger('resources')">Resources</button>
+                    <div class="ghost-menu" x-bind="panel('resources')" x-cloak>
+                      <a href="./llms.txt" x-bind="link">llms.txt</a>
+                    </div>
+                  </div>
+                </nav>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-navigation-menu', 'Navigation Menu')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 25. Notifications (Stacked Toasts) -->
+            <article
+              class="docs-card"
+              id="doc-notifications"
+              x-show="matches('Notifications', 'overlays', 'toast stacked snackbar alert status')"
+            >
+              <div class="docs-card-header">
+                <h3>Notifications (Stacked Toasts)</h3>
+                <span class="docs-badge">ghost-components/notifications</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code
+                    >ghostNotifications({ duration: 5000, max: 5, stacked: true, visible: 3 })</code
+                  ></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>region</code>,
+                  <code>notification(id)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-row">
+                  <button
+                    class="ghost-button"
+                    type="button"
+                    @click="$dispatch('ghost:notify', { message: 'Deployment #' + Math.floor(Math.random() * 90 + 10) + ' succeeded.', type: 'success' })"
+                  >
+                    Stack toast
+                  </button>
+                  <button
+                    class="ghost-button"
+                    type="button"
+                    @click="$dispatch('ghost:notify', { message: 'Rate limit warning on edge worker.', type: 'danger' })"
+                  >
+                    Push error toast
+                  </button>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-notifications', 'Notifications')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 26. Pagination -->
+            <article
+              class="docs-card"
+              id="doc-pagination"
+              x-show="matches('Pagination', 'navigation', 'pages table list ellipsis next previous')"
+            >
+              <div class="docs-card-header">
+                <h3>Pagination</h3>
+                <span class="docs-badge">ghost-components/pagination</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostPagination({ total: 120, pageSize: 10, value: 1 })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>page(n)</code>, <code>previousButton</code>,
+                  <code>nextButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostPagination({ total: 120, pageSize: 10 })">
+                  <nav class="ghost-row" x-bind="root">
+                    <button class="ghost-button" x-bind="previousButton">Prev</button>
+                    <template x-for="(entry, index) in pages" :key="index">
+                      <span>
+                        <template x-if="entry === 'ellipsis'"
+                          ><span aria-hidden="true">…</span></template
+                        >
+                        <template x-if="entry !== 'ellipsis'">
+                          <button class="ghost-button" x-bind="page(entry)" x-text="entry"></button>
+                        </template>
+                      </span>
+                    </template>
+                    <button class="ghost-button" x-bind="nextButton">Next</button>
+                  </nav>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-pagination', 'Pagination')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 27. PIN Input -->
+            <article
+              class="docs-card"
+              id="doc-pin-input"
+              x-show="matches('PIN Input', 'forms', 'otp verification code digits segmented')"
+            >
+              <div class="docs-card-header">
+                <h3>PIN Input</h3>
+                <span class="docs-badge">ghost-components/pin-input</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostPinInput({ length: 4, numeric: true, mask: false })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>input(index)</code>,
+                  <code>hiddenInput</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostPinInput({ length: 4, numeric: true })">
+                  <span id="doc-pin-label">Verification code</span>
+                  <div class="ghost-row" x-bind="root" aria-labelledby="doc-pin-label">
+                    <template x-for="slot in slots" :key="slot">
+                      <input class="ghost-pin-input" x-bind="input(slot)" />
+                    </template>
+                  </div>
+                  <input name="verification_code" x-bind="hiddenInput" />
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-pin-input', 'PIN Input')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 28. Popover -->
+            <article
+              class="docs-card"
+              id="doc-popover"
+              x-show="matches('Popover', 'overlays', 'floating panel dialog disclosure')"
+            >
+              <div class="docs-card-header">
+                <h3>Popover</h3>
+                <span class="docs-badge">ghost-components/popover</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostPopover({ open: false, disabled: false })</code></span>
+                <span
+                  >Bindings: <code>root</code>, <code>trigger</code>, <code>panel</code>,
+                  <code>closeButton</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-popover" x-data="ghostPopover()" x-bind="root">
+                  <button class="ghost-button" x-ref="trigger" x-bind="trigger">
+                    Share settings
+                  </button>
+                  <div class="ghost-popover-panel ghost-stack" x-ref="panel" x-bind="panel" x-cloak>
+                    <h4>Share link</h4>
+                    <p>Anyone with this link can view the project.</p>
+                    <button class="ghost-button" x-bind="closeButton">Done</button>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-popover', 'Popover')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 29. Progress -->
+            <article
+              class="docs-card"
+              id="doc-progress"
+              x-show="matches('Progress', 'display', 'loading bar indeterminate percentage')"
+            >
+              <div class="docs-card-header">
+                <h3>Progress</h3>
+                <span class="docs-badge">ghost-components/progress</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostProgress({ value: 35, max: 100 })</code></span>
+                <span>Bindings: <code>root</code>, <code>indicator</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostProgress({ value: 45 })">
+                  <div class="ghost-progress" x-bind="root" aria-label="Upload progress">
+                    <div class="ghost-progress-fill" x-bind="indicator"></div>
+                  </div>
+                  <div class="ghost-row">
+                    <button
+                      class="ghost-button"
+                      type="button"
+                      @click="value = Math.min(max, (value ?? 0) + 15)"
+                    >
+                      Advance
+                    </button>
+                    <button class="ghost-button" type="button" @click="value = null">
+                      Indeterminate
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-progress', 'Progress')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 30. Radio Group -->
+            <article
+              class="docs-card"
+              id="doc-radio-group"
+              x-show="matches('Radio Group', 'forms', 'fieldset legend radio options')"
+            >
+              <div class="docs-card-header">
+                <h3>Radio Group</h3>
+                <span class="docs-badge">ghost-components/radio-group</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostRadioGroup({ value: 'monthly', name: 'billing' })</code></span
+                >
+                <span>Bindings: <code>option(key, disabled?)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <fieldset
+                  class="ghost-stack"
+                  x-data="ghostRadioGroup({ value: 'monthly', name: 'doc_billing' })"
+                >
+                  <legend>Billing cycle</legend>
+                  <label><input x-bind="option('monthly')" /> Monthly</label>
+                  <label><input x-bind="option('yearly')" /> Yearly — save 20%</label>
+                </fieldset>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-radio-group', 'Radio Group')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 31. Rating Group -->
+            <article
+              class="docs-card"
+              id="doc-rating-group"
+              x-show="matches('Rating Group', 'forms', 'stars score review radiogroup')"
+            >
+              <div class="docs-card-header">
+                <h3>Rating Group</h3>
+                <span class="docs-badge">ghost-components/rating-group</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostRatingGroup({ value: 3, max: 5, allowClear: true })</code></span
+                >
+                <span>Bindings: <code>root</code>, <code>item(rating)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostRatingGroup({ value: 4, max: 5 })">
+                  <span id="doc-rating-label">Rate this release</span>
+                  <div class="ghost-row" x-bind="root" aria-labelledby="doc-rating-label">
+                    <template x-for="star in items" :key="star">
+                      <button class="ghost-rating-item" x-bind="item(star)">★</button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-rating-group', 'Rating Group')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 32. Select -->
+            <article
+              class="docs-card"
+              id="doc-select"
+              x-show="matches('Select', 'forms', 'dropdown native option multiple')"
+            >
+              <div class="docs-card-header">
+                <h3>Select</h3>
+                <span class="docs-badge">ghost-components/select</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostSelect({ value: 'mx', multiple: false })</code></span>
+                <span>Bindings: <code>control</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-stack" x-data="ghostSelect({ value: 'mx' })">
+                  <label for="doc-country">Country</label>
+                  <select id="doc-country" class="ghost-field" x-bind="control">
+                    <option value="mx">Mexico</option>
+                    <option value="us">United States</option>
+                    <option value="ca">Canada</option>
+                  </select>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-select', 'Select')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 33. Separator -->
+            <article
+              class="docs-card"
+              id="doc-separator"
+              x-show="matches('Separator', 'display', 'divider rule horizontal vertical')"
+            >
+              <div class="docs-card-header">
+                <h3>Separator</h3>
+                <span class="docs-badge">ghost-components/separator</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostSeparator({ orientation: 'horizontal', decorative: true })</code></span
+                >
+                <span>Bindings: <code>root</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div>
+                  <p>First section</p>
+                  <div
+                    class="ghost-separator"
+                    x-data="ghostSeparator({ decorative: false })"
+                    x-bind="root"
+                  ></div>
+                  <p>Second section</p>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-separator', 'Separator')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 34. Slider -->
+            <article
+              class="docs-card"
+              id="doc-slider"
+              x-show="matches('Slider', 'forms', 'range step volume thumb track')"
+            >
+              <div class="docs-card-header">
+                <h3>Slider</h3>
+                <span class="docs-badge">ghost-components/slider</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostSlider({ value: 40, min: 0, max: 100, step: 5 })</code></span
+                >
+                <span
+                  >Bindings: <code>root</code>, <code>control</code>, <code>indicator</code>,
+                  <code>thumb</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-stack"
+                  x-data="ghostSlider({ value: 40, min: 0, max: 100, step: 5 })"
+                  x-bind="root"
+                >
+                  <label for="doc-volume">Volume (<span x-text="currentValue + '%'"></span>)</label>
+                  <input id="doc-volume" class="ghost-slider" x-bind="control" />
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-slider', 'Slider')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 35. Tabs -->
+            <article
+              class="docs-card"
+              id="doc-tabs"
+              x-show="matches('Tabs', 'navigation', 'tablist tabpanel roving keyboard')"
+            >
+              <div class="docs-card-header">
+                <h3>Tabs</h3>
+                <span class="docs-badge">ghost-components/tabs</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostTabs({ value: 'overview', orientation: 'horizontal' })</code></span
+                >
+                <span
+                  >Bindings: <code>list</code>, <code>tab(key, disabled?)</code>,
+                  <code>panel(key)</code></span
+                >
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div x-data="ghostTabs({ value: 'overview' })">
+                  <div class="ghost-row" x-bind="list" aria-label="Project sections">
+                    <button x-bind="tab('overview')">Overview</button>
+                    <button x-bind="tab('details')">Details</button>
+                  </div>
+                  <div x-bind="panel('overview')" style="margin-top: 0.6rem">
+                    <p>Small modules, familiar Alpine patterns.</p>
+                  </div>
+                  <div x-bind="panel('details')" style="margin-top: 0.6rem" x-cloak>
+                    <p>Use arrow keys, Home, and End to navigate tabs.</p>
+                  </div>
+                </div>
+              </div>
+              <button class="ghost-button" type="button" @click="copySnippet('doc-tabs', 'Tabs')">
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 36. Toggle -->
+            <article
+              class="docs-card"
+              id="doc-toggle"
+              x-show="matches('Toggle', 'forms', 'switch boolean aria-checked')"
+            >
+              <div class="docs-card-header">
+                <h3>Toggle (Switch)</h3>
+                <span class="docs-badge">ghost-components/toggle</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostToggle({ value: true, disabled: false })</code></span>
+                <span>Bindings: <code>control</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div class="ghost-row" x-data="ghostToggle({ value: true })">
+                  <button
+                    class="ghost-switch"
+                    x-bind="control"
+                    aria-labelledby="doc-toggle-label"
+                  ></button>
+                  <span id="doc-toggle-label">Email updates</span>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-toggle', 'Toggle')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 37. Toolbar -->
+            <article
+              class="docs-card"
+              id="doc-toolbar"
+              x-show="matches('Toolbar', 'navigation', 'action bar formatting roving')"
+            >
+              <div class="docs-card-header">
+                <h3>Toolbar</h3>
+                <span class="docs-badge">ghost-components/toolbar</span>
+              </div>
+              <div class="docs-meta">
+                <span
+                  >Provider:
+                  <code>ghostToolbar({ orientation: 'horizontal', disabled: false })</code></span
+                >
+                <span>Bindings: <code>root</code>, <code>item(key, disabled?)</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <div
+                  class="ghost-row"
+                  x-data="ghostToolbar()"
+                  x-bind="root"
+                  aria-label="Formatting"
+                >
+                  <button class="ghost-button" x-bind="item('bold')">Bold</button>
+                  <button class="ghost-button" x-bind="item('italic')">Italic</button>
+                  <button class="ghost-button" x-bind="item('underline', true)">Underline</button>
+                </div>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-toolbar', 'Toolbar')"
+              >
+                Copy markup
+              </button>
+            </article>
+
+            <!-- 38. Tooltip -->
+            <article
+              class="docs-card"
+              id="doc-tooltip"
+              x-show="matches('Tooltip', 'overlays', 'hint description hover focus')"
+            >
+              <div class="docs-card-header">
+                <h3>Tooltip</h3>
+                <span class="docs-badge">ghost-components/tooltip</span>
+              </div>
+              <div class="docs-meta">
+                <span>Provider: <code>ghostTooltip({ delay: 200 })</code></span>
+                <span>Bindings: <code>root</code>, <code>trigger</code>, <code>content</code></span>
+              </div>
+              <div class="docs-preview" data-demo-markup>
+                <span
+                  class="ghost-popover"
+                  style="display: inline-block"
+                  x-data="ghostTooltip()"
+                  x-bind="root"
+                >
+                  <button class="ghost-button" x-bind="trigger">Hover or focus me</button>
+                  <span class="ghost-tooltip" x-bind="content" x-cloak
+                    >Supplementary keyboard shortcut hint.</span
+                  >
+                </span>
+              </div>
+              <button
+                class="ghost-button"
+                type="button"
+                @click="copySnippet('doc-tooltip', 'Tooltip')"
+              >
+                Copy markup
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="docs-section" id="events-reference">
+          <h2>Custom Events Reference</h2>
+          <p style="margin-bottom: 1rem">
+            All interactive components dispatch bubbling Alpine custom events prefixed with
+            <code>ghost:</code>.
+          </p>
+          <div class="docs-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Event Name</th>
+                  <th><code>event.detail</code> Payload</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <code>ghost:accordion-change</code>, <code>ghost:tabs-change</code>,
+                    <code>ghost:toggle-change</code>, <code>ghost:button-group-change</code>,
+                    <code>ghost:input-change</code>, <code>ghost:select-change</code>,
+                    <code>ghost:radio-change</code>, <code>ghost:carousel-change</code>,
+                    <code>ghost:date-change</code>, <code>ghost:date-range-change</code>,
+                    <code>ghost:date-time-change</code>, <code>ghost:navigation-menu-change</code>,
+                    <code>ghost:pagination-change</code>, <code>ghost:slider-change</code>,
+                    <code>ghost:rating-change</code>, <code>ghost:pin-input-complete</code>
+                  </td>
+                  <td><code>{ value }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:checkbox-change</code></td>
+                  <td><code>{ value, indeterminate }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:pin-input-change</code></td>
+                  <td><code>{ value, complete }</code></td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>ghost:collapsible-change</code>, <code>ghost:popover-change</code>,
+                    <code>ghost:link-preview-change</code>
+                  </td>
+                  <td><code>{ open }</code></td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>ghost:combobox-change</code>, <code>ghost:command-select</code>,
+                    <code>ghost:dropdown-menu-select</code>, <code>ghost:context-menu-select</code>,
+                    <code>ghost:menubar-select</code>
+                  </td>
+                  <td><code>{ value, item }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:button-click</code></td>
+                  <td><code>{ pressed }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:card-change</code></td>
+                  <td><code>{ selected }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:dialog-close</code></td>
+                  <td><code>{ value }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:avatar-status-change</code></td>
+                  <td><code>{ status }</code></td>
+                </tr>
+                <tr>
+                  <td><code>ghost:notification-show</code></td>
+                  <td><code>{ id, message, type, duration }</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Global Stacked Toast Host for Documentation Page -->
+    <div x-data="ghostNotifications({ stacked: true, visible: 3 })" x-bind="root">
+      <div class="ghost-notifications" x-bind="region" aria-label="Notifications">
+        <template x-for="item in items" :key="item.id">
+          <div class="ghost-notification" x-bind="notification(item.id)">
+            <span x-text="item.message"></span>
+            <button
+              class="ghost-button"
+              type="button"
+              @click="dismiss(item.id)"
+              aria-label="Dismiss notification"
+            >
+              ×
+            </button>
+          </div>
+        </template>
+      </div>
+    </div>
+  </body>
+</html>

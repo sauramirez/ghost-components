@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 
 import { compileStyles } from './styles.js';
 
@@ -44,6 +44,12 @@ const names = [
   'tabs',
   'toggle',
   'tooltip',
+  'checkbox',
+  'link-preview',
+  'pin-input',
+  'popover',
+  'rating-group',
+  'slider',
 ];
 const common = {
   entryPoints: names.map((name) => `src/${name}.js`),
@@ -75,4 +81,22 @@ for (const minify of [false, true]) {
   });
 }
 
-await writeFile('dist/styles.css', await compileStyles('src/styles.css', 'dist/styles.css'));
+const compiledCss = await compileStyles('src/styles.css', 'dist/styles.css');
+await writeFile('dist/styles.css', compiledCss);
+
+await mkdir('docs', { recursive: true });
+await build({
+  entryPoints: ['examples/main.js'],
+  outfile: 'docs/app.js',
+  bundle: true,
+  format: 'esm',
+  target: 'es2020',
+  minify: true,
+  alias: {
+    'ghost-components': './src/index.js',
+    'ghost-components/styles.css': './dist/styles.css',
+  },
+});
+await writeFile('docs/app.css', compiledCss);
+await copyFile('llms.txt', 'docs/llms.txt');
+await writeFile('docs/.nojekyll', '');

@@ -10,10 +10,10 @@ function context(data) {
   return data;
 }
 
-test('all thirty-two plugins register without accessing browser globals', () => {
+test('all thirty-eight plugins register without accessing browser globals', () => {
   const providers = new Map();
   components.default({ data: (name, factory) => providers.set(name, factory) });
-  assert.equal(providers.size, 32);
+  assert.equal(providers.size, 38);
   for (const factory of providers.values()) assert.equal(typeof factory(), 'object');
 });
 
@@ -150,6 +150,35 @@ test('notification stays paused while either focus or hover remains', (t) => {
   t.mock.timers.tick(200);
   assert.equal(notices.items.length, 1);
   binding['@focusout']({ currentTarget: { contains: () => false } });
+  t.mock.timers.tick(100);
+  assert.equal(notices.items.length, 0);
+});
+
+test('stacked notifications layer from newest to oldest, cap visible cards, and expand on hover', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const notices = components.notificationsData({ duration: 100, max: 4, visible: 2 });
+  const first = notices.push('First');
+  const second = notices.push('Second');
+  const third = notices.push('Third');
+  assert.equal(notices.stackIndex(third), 0);
+  assert.equal(notices.stackIndex(second), 1);
+  assert.equal(notices.stackIndex(first), 2);
+  assert.equal(notices.isVisible(third), true);
+  assert.equal(notices.isVisible(second), true);
+  assert.equal(notices.isVisible(first), false);
+  assert.equal(notices.notification(third)[':data-front'](), '');
+  assert.equal(notices.notification(first)[':data-hidden'](), '');
+  notices.region['@mouseenter'].call(notices);
+  assert.equal(notices.expanded, true);
+  assert.equal(notices.isVisible(first), true);
+  assert.equal(notices.notification(first)[':data-hidden'](), null);
+  t.mock.timers.tick(300);
+  assert.equal(notices.items.length, 3);
+  notices.region['@keydown.escape'].call(notices);
+  assert.equal(notices.items.length, 2);
+  assert.equal(notices.stackIndex(second), 0);
+  notices.region['@mouseleave'].call(notices);
+  assert.equal(notices.expanded, false);
   t.mock.timers.tick(100);
   assert.equal(notices.items.length, 0);
 });
@@ -316,4 +345,129 @@ test('date time accepts local minute values and rejects invalid initial values',
   }
   assert.equal(components.dateTimeData({ value: '2024-02-29T00:00' }).value, '2024-02-29T00:00');
   assert.equal(components.dateTimeData({ value: '2024-02-29T12:00', min: '2024-03-01' }).value, '');
+});
+
+test('checkbox supports tri-state indeterminate transitions and disabled state', () => {
+  const box = context(components.checkboxData({ value: 'indeterminate', required: true }));
+  const events = [];
+  box.$dispatch = (name, detail) => events.push({ name, detail });
+  assert.equal(box.state, 'indeterminate');
+  assert.equal(box.control[':aria-checked'].call(box), 'mixed');
+  assert.equal(box.control[':aria-required'].call(box), 'true');
+  box.toggle();
+  assert.equal(box.value, true);
+  assert.equal(box.indeterminate, false);
+  assert.equal(box.state, 'checked');
+  box.toggle();
+  assert.equal(box.value, false);
+  assert.equal(box.state, 'unchecked');
+  box.setIndeterminate(true);
+  assert.equal(box.state, 'indeterminate');
+  box.disabled = true;
+  box.toggle();
+  assert.equal(box.state, 'indeterminate');
+  assert.equal(events.length, 3);
+});
+
+test('popover toggles, emits state changes, and respects disabled state', () => {
+  const pop = context(components.popoverData());
+  const events = [];
+  pop.$dispatch = (name, detail) => events.push({ name, detail });
+  pop.toggle();
+  assert.equal(pop.open, true);
+  pop.toggle();
+  assert.equal(pop.open, false);
+  pop.disabled = true;
+  pop.show();
+  assert.equal(pop.open, false);
+  assert.deepEqual(events, [
+    { name: 'ghost:popover-change', detail: { open: true } },
+    { name: 'ghost:popover-change', detail: { open: false } },
+  ]);
+});
+
+test('slider clamps, snaps to steps, and handles keyboard increments', () => {
+  assert.throws(() => components.sliderData({ min: 10, max: 10 }), RangeError);
+  assert.throws(() => components.sliderData({ step: 0 }), RangeError);
+  const slider = context(components.sliderData({ value: 23, min: 0, max: 100, step: 5 }));
+  assert.equal(slider.currentValue, 25);
+  assert.equal(slider.percentage, 25);
+  slider.increment();
+  assert.equal(slider.value, 30);
+  slider.decrement(2);
+  assert.equal(slider.value, 20);
+  slider.onKey({ key: 'PageUp', preventDefault() {} });
+  assert.equal(slider.value, 70);
+  slider.onKey({ key: 'End', preventDefault() {} });
+  assert.equal(slider.value, 100);
+  slider.onKey({ key: 'Home', preventDefault() {} });
+  assert.equal(slider.value, 0);
+  slider.disabled = true;
+  slider.increment();
+  assert.equal(slider.value, 0);
+});
+
+test('pin input validates numeric characters, auto-completes on paste, and clears', () => {
+  assert.throws(() => components.pinInputData({ length: 0 }), RangeError);
+  const pin = context(components.pinInputData({ length: 4, numeric: true }));
+  const events = [];
+  pin.$dispatch = (name, detail) => events.push({ name, detail });
+  pin.setChar(0, 'a');
+  assert.equal(pin.value, '');
+  pin.setChar(0, '1');
+  assert.equal(pin.value, '1');
+  assert.equal(pin.isComplete, false);
+  pin.paste('23a4', 1);
+  assert.equal(pin.value, '1234');
+  assert.equal(pin.isComplete, true);
+  assert.equal(events.at(-1).name, 'ghost:pin-input-complete');
+  pin.clear();
+  assert.equal(pin.value, '');
+  assert.equal(pin.isComplete, false);
+});
+
+test('rating group supports selection, clearing, hover preview, and keyboard navigation', () => {
+  assert.throws(() => components.ratingGroupData({ max: 0 }), RangeError);
+  const rating = context(components.ratingGroupData({ value: 3, max: 5 }));
+  assert.equal(rating.displayValue, 3);
+  rating.hovered = 5;
+  assert.equal(rating.displayValue, 5);
+  rating.hovered = null;
+  rating.select(3);
+  assert.equal(rating.value, 0);
+  rating.select(4);
+  assert.equal(rating.value, 4);
+  rating.item(4)['@keydown']({ key: 'ArrowRight', preventDefault() {} });
+  assert.equal(rating.value, 5);
+  rating.item(1)['@keydown']({ key: 'ArrowLeft', preventDefault() {} });
+  assert.equal(rating.value, 0);
+  rating.readOnly = true;
+  rating.select(2);
+  assert.equal(rating.value, 0);
+});
+
+test('link preview delays open and close and cancels pending timers', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const preview = context(components.linkPreviewData({ openDelay: 100, closeDelay: 80 }));
+  preview.show();
+  t.mock.timers.tick(50);
+  assert.equal(preview.open, false);
+  preview.hide();
+  t.mock.timers.tick(100);
+  assert.equal(preview.open, false);
+  preview.show();
+  t.mock.timers.tick(100);
+  assert.equal(preview.open, true);
+  preview.hide();
+  t.mock.timers.tick(40);
+  preview.show();
+  t.mock.timers.tick(100);
+  assert.equal(preview.open, true);
+  preview.hide();
+  t.mock.timers.tick(80);
+  assert.equal(preview.open, false);
+  preview.show();
+  preview.destroy();
+  t.mock.timers.tick(200);
+  assert.equal(preview.open, false);
 });

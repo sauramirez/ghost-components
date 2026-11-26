@@ -1,4 +1,5 @@
 import { dropdownMenuData } from './dropdown-menu.js';
+import { afterShow } from './utils.js';
 
 export function contextMenuData(options = {}) {
   const data = dropdownMenuData(options);
@@ -11,13 +12,16 @@ export function contextMenuData(options = {}) {
       this.x = x;
       this.y = y;
       this.show();
-      this.$nextTick(() => {
-        const panel = this.$refs.menu;
-        if (!panel) return;
-        const viewport = panel.ownerDocument.documentElement;
-        this.x = Math.max(0, Math.min(this.x, viewport.clientWidth - panel.offsetWidth));
-        this.y = Math.max(0, Math.min(this.y, viewport.clientHeight - panel.offsetHeight));
-      });
+      afterShow(
+        this,
+        () => this.$refs.menu,
+        (panel) => {
+          if (!panel) return;
+          const viewport = panel.ownerDocument.documentElement;
+          this.x = Math.max(0, Math.min(this.x, viewport.clientWidth - panel.offsetWidth));
+          this.y = Math.max(0, Math.min(this.y, viewport.clientHeight - panel.offsetHeight));
+        },
+      );
     },
     trigger: {
       tabindex: '0',

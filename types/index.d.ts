@@ -231,15 +231,27 @@ export interface NotificationItem {
 export interface NotificationsOptions {
   duration?: number;
   max?: number;
+  stacked?: boolean;
+  visible?: number;
+  expanded?: boolean;
 }
 export interface NotificationsData {
   items: NotificationItem[];
   duration: number;
   max: number;
+  stacked: boolean;
+  visible: number;
+  expanded: boolean;
+  stackIndex(id: number): number;
+  isVisible(id: number): boolean;
   push(message: string, options?: NotificationOptions): number;
   dismiss(id: number): void;
   pause(id: number): void;
   resume(id: number): void;
+  pauseAll(): void;
+  resumeAll(): void;
+  expand(): void;
+  collapse(): void;
   clear(): void;
   destroy(): void;
   root: Bindings;
@@ -564,3 +576,141 @@ export function progressData(options?: ProgressOptions): ProgressData;
 export const progress: Plugin;
 export function separatorData(options?: SeparatorOptions): SeparatorData;
 export const separator: Plugin;
+
+export interface CheckboxOptions {
+  value?: boolean | 'indeterminate';
+  indeterminate?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+}
+export interface CheckboxData {
+  value: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+  required: boolean;
+  readonly state: 'checked' | 'unchecked' | 'indeterminate';
+  toggle(): void;
+  setIndeterminate(flag?: boolean): void;
+  control: Bindings;
+}
+export interface LinkPreviewOptions {
+  openDelay?: number;
+  closeDelay?: number;
+  disabled?: boolean;
+}
+export interface LinkPreviewData extends Identity {
+  open: boolean;
+  openDelay: number;
+  closeDelay: number;
+  disabled: boolean;
+  show(): void;
+  hide(immediate?: boolean): void;
+  destroy(): void;
+  root: Bindings;
+  trigger: Bindings;
+  content: Bindings;
+}
+export interface PinInputOptions {
+  length?: number;
+  value?: string;
+  disabled?: boolean;
+  type?: 'text' | 'password';
+  mask?: boolean;
+  numeric?: boolean;
+}
+export interface PinInputData extends Identity {
+  length: number;
+  disabled: boolean;
+  type: string;
+  mask: boolean;
+  numeric: boolean;
+  chars: string[];
+  readonly value: string;
+  readonly isComplete: boolean;
+  readonly slots: number[];
+  focusInput(index: number): void;
+  setChar(index: number, raw: string): void;
+  paste(text: string, startIndex?: number): void;
+  clear(): void;
+  root: Bindings;
+  input(index: number): Bindings;
+  hiddenInput: Bindings;
+}
+export interface PopoverOptions {
+  open?: boolean;
+  disabled?: boolean;
+}
+export interface PopoverData extends Identity {
+  open: boolean;
+  disabled: boolean;
+  show(): void;
+  close(restoreFocus?: boolean): void;
+  toggle(): void;
+  root: Bindings;
+  trigger: Bindings;
+  panel: Bindings;
+  closeButton: Bindings;
+}
+export interface RatingGroupOptions {
+  value?: number;
+  max?: number;
+  disabled?: boolean;
+  readOnly?: boolean;
+  allowClear?: boolean;
+}
+export interface RatingGroupData extends Identity {
+  value: number;
+  max: number;
+  disabled: boolean;
+  readOnly: boolean;
+  allowClear: boolean;
+  hovered: number | null;
+  focused: number;
+  readonly displayValue: number;
+  readonly items: number[];
+  focusItem(rating: number): void;
+  select(rating: number): void;
+  clear(): void;
+  root: Bindings;
+  item(rating: number): Bindings;
+}
+export interface SliderOptions {
+  value?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  valueText?: string | null;
+}
+export interface SliderData {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  disabled: boolean;
+  orientation: string;
+  valueText: string | null;
+  readonly currentValue: number;
+  readonly percentage: number;
+  set(next: number): void;
+  increment(multiplier?: number): void;
+  decrement(multiplier?: number): void;
+  onKey(event: KeyboardEvent): void;
+  root: Bindings;
+  control: Bindings;
+  indicator: Bindings;
+  thumb: Bindings;
+}
+export function checkboxData(options?: CheckboxOptions): CheckboxData;
+export const checkbox: Plugin;
+export function linkPreviewData(options?: LinkPreviewOptions): LinkPreviewData;
+export const linkPreview: Plugin;
+export function pinInputData(options?: PinInputOptions): PinInputData;
+export const pinInput: Plugin;
+export function popoverData(options?: PopoverOptions): PopoverData;
+export const popover: Plugin;
+export function ratingGroupData(options?: RatingGroupOptions): RatingGroupData;
+export const ratingGroup: Plugin;
+export function sliderData(options?: SliderOptions): SliderData;
+export const slider: Plugin;
